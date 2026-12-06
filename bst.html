@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Binary Search Tree (BST) 3D — DS Visualizer 3D</title>
+
+  <link rel="preload" as="image" href="./assets/night-lake-bg.jpg" />
+  <link rel="preload" as="image" href="./assets/boat.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/style.css" />
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">◈</span>
+        <span>DS Visualizer <span class="brand-accent">3D</span></span>
+      </a>
+      <nav aria-label="Primary Navigation">
+        <ul id="nav-links" class="nav-links">
+          <li><a href="./index.html">Home</a></li>
+          <li><a href="./circular-list.html">Circular List</a></li>
+          <li><a href="./sparse-matrix.html">Sparse Matrix</a></li>
+          <li><a href="./binary-tree.html">Binary Tree</a></li>
+          <li><a href="./bst.html" class="active" aria-current="page">BST</a></li>
+          <li><a href="./avl.html">AVL</a></li>
+          <li><a href="./traversals.html">Traversals</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch theme">☀️</button>
+        <button id="nav-toggle" class="icon-btn nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav-links">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="page-header">
+    <div class="page-header-overlay" aria-hidden="true"></div>
+    <div class="container page-header-content">
+      <div>
+        <div class="page-kicker">Module 04 · Ordered Search Structure</div>
+        <h1 class="page-title">Binary Search Tree (BST)</h1>
+        <p class="page-subtitle">
+          Every left descendant is smaller and every right descendant is larger — cutting the search space in half at each step when balanced.
+        </p>
+      </div>
+      <a href="./avl.html" class="btn btn-ghost">Next: AVL Tree →</a>
+    </div>
+  </section>
+
+  <main class="container topic-main">
+    <!-- 1. Introduction Tabbed Card -->
+    <section class="glass-card tabs-card reveal" data-tabs aria-label="BST Introduction">
+      <div class="tabs-header">
+        <div class="tablist" role="tablist">
+          <button class="tab-btn" role="tab" id="tab-overview" aria-selected="true" aria-controls="panel-overview">Overview</button>
+          <button class="tab-btn" role="tab" id="tab-types" aria-selected="false" aria-controls="panel-types" tabindex="-1">Delete Cases &amp; Skew</button>
+          <button class="tab-btn" role="tab" id="tab-example" aria-selected="false" aria-controls="panel-example" tabindex="-1">Real-Life Examples</button>
+          <button class="tab-btn" role="tab" id="tab-code" aria-selected="false" aria-controls="panel-code" tabindex="-1">BST Invariant</button>
+        </div>
+        <span class="tag">Left &lt; Node &lt; Right</span>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
+        <div class="intro-grid">
+          <div class="intro-box">
+            <h3>The BST Ordering Property</h3>
+            <p>
+              For every node <code>x</code> in a <strong>Binary Search Tree</strong>:
+              every value in <code>x.left</code> is strictly <strong>less than</strong> <code>x.val</code>, and every value in <code>x.right</code> is strictly <strong>greater than</strong> <code>x.val</code>.
+            </p>
+            <p>
+              An <strong>Inorder Traversal</strong> (Left → Node → Right) of any valid BST always produces its keys in ascending sorted order!
+            </p>
+          </div>
+          <div class="intro-box">
+            <h3>Advantages vs. Worst Case</h3>
+            <ul>
+              <li><strong>Average O(log n):</strong> Balanced trees eliminate ~50% of remaining keys on every comparison.</li>
+              <li><strong>Fast Min / Max:</strong> Minimum is always the leftmost node; maximum is always the rightmost node.</li>
+              <li><strong>Worst Case O(n) — Skewed Tree:</strong> Inserting already-sorted data (<code>10, 20, 30, 40, 50</code>) collapses the BST into a linked list!</li>
+              <li><strong>Fix:</strong> Self-balancing trees like <strong>AVL</strong> or Red-Black Trees prevent skew.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-types" aria-labelledby="tab-types" hidden>
+        <div class="types-grid">
+          <div class="type-pill-card">
+            <h4>Delete Case 1: Leaf Node</h4>
+            <p>Node has <strong>0 children</strong>. Simply unlink it from its parent.</p>
+          </div>
+          <div class="type-pill-card">
+            <h4>Delete Case 2: One Child</h4>
+            <p>Node has <strong>1 child</strong>. Bypass the deleted node by connecting its parent directly to its single child.</p>
+          </div>
+          <div class="type-pill-card">
+            <h4>Delete Case 3: Two Children</h4>
+            <p>Find the <strong>Inorder Successor</strong> (minimum node in the right subtree), copy its key into the target node, then delete the successor.</p>
+          </div>
+          <div class="type-pill-card">
+            <h4>⚠️ Skewed Worst Case</h4>
+            <p>When height grows far beyond <code>⌊log₂(n)⌋ + 1</code>, operations slow from <code>O(log n)</code> to linear <code>O(n)</code>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-example" aria-labelledby="tab-example" hidden>
+        <div class="types-grid">
+          <div class="type-pill-card">
+            <h4>📖 Dictionary &amp; Autocomplete</h4>
+            <p>Ordered lookup tables allow instant prefix checks, nearest-neighbor queries, and alphabetical range iteration.</p>
+          </div>
+          <div class="type-pill-card">
+            <h4>🗄️ Database Indexing</h4>
+            <p>Relational databases use balanced search-tree variants (B-Trees / B+ Trees) inspired directly by BST comparison branching.</p>
+          </div>
+          <div class="type-pill-card">
+            <h4>📊 Ordered Sets &amp; Maps</h4>
+            <p>C++ <code>std::map</code> and Java <code>TreeMap</code> maintain sorted keys for fast predecessor, successor, and range queries.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-code" aria-labelledby="tab-code" hidden>
+        <div class="code-block-wrap">
+          <div class="code-block-header">
+            <span>BST Search Path Rule</span>
+            <button class="btn btn-sm" type="button" data-copy-target="intro-bst-code">Copy</button>
+          </div>
+          <pre class="code-pre"><code id="intro-bst-code">def search(node, key):
+    while node:
+        if key == node.val: return node
+        node = node.left if key &lt; node.val else node.right
+    return None</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 & 3. 3D Workspace + Live Pseudocode & Operation Log Sidebar -->
+    <section class="workspace-grid workspace-traversals" aria-label="Interactive 3D BST Workspace">
+      <div class="stage-column">
+        <div id="bst-stage" class="canvas-stage">
+          <div class="canvas-hud" aria-live="polite">
+            <span class="hud-pill">Nodes: <strong id="hud-nodes">0</strong> / 31</span>
+            <span class="hud-pill">Height: <strong id="hud-height">0</strong></span>
+            <span class="hud-pill">Optimal H: <strong id="hud-optimal">0</strong></span>
+            <span id="hud-skew-pill" class="hud-pill hud-warn" hidden>⚠ Skewed Tree (O(n) degradation!)</span>
+          </div>
+
+          <div class="canvas-toolbar">
+            <button id="btn-reset-view" class="btn btn-sm btn-ghost" type="button">⟲ Reset View</button>
+            <button id="btn-auto-rotate" class="btn btn-sm btn-ghost" type="button" aria-pressed="false">⟳ Auto-Rotate</button>
+            <button class="btn btn-sm btn-ghost" type="button" data-expand-stage="bst-stage" aria-pressed="false">⛶ Focus</button>
+          </div>
+
+          <div id="bst-canvas" class="three-mount" aria-label="3D Binary Search Tree Canvas"></div>
+
+          <div class="canvas-hint">Drag: Orbit · Scroll: Zoom · Right-Drag: Pan · Watch comparison path glow!</div>
+        </div>
+
+        <div id="status-bar" class="status-bar" role="status" aria-live="polite" data-type="info">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-text">Ready! Enter a number to Insert, Search, or Delete, or click Run Demo.</span>
+        </div>
+      </div>
+
+      <!-- Right Sidebar: Pseudocode & Operation Log -->
+      <aside class="trav-live-sidebar" aria-label="Pseudocode and Operation Log">
+        <div class="glass-card panel-card">
+          <div class="panel-heading">
+            <span id="pseudo-title">Pseudocode — BST Search</span>
+            <span class="tag">Live Line Highlight</span>
+          </div>
+          <div id="pseudo-box" class="pseudocode-box"></div>
+        </div>
+
+        <div class="glass-card panel-card">
+          <div class="panel-heading">
+            <span>Operation Log</span>
+            <button id="btn-clear-log" class="btn btn-sm" type="button">Clear</button>
+          </div>
+          <ul id="op-log" class="op-log">
+            <li class="op-log-item log-empty">Operations will appear here.</li>
+          </ul>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 4. Swapped Full-Width Controls Panel + Complexity -->
+    <section class="analysis-grid" aria-label="BST Controls and Complexity">
+      <div class="glass-card trav-controls-wide" aria-label="BST Controls">
+        <div class="panel-heading">
+          <span>Controls</span>
+          <button id="btn-run-demo" class="btn btn-sm btn-purple" type="button">▶ Run Demo</button>
+        </div>
+
+        <div class="trav-controls-grid">
+          <!-- Column 1: Key Input & Core Ops -->
+          <div class="control-group">
+            <label class="control-label" for="bst-value">Key Value (unique integers)</label>
+            <div class="input-row">
+              <input id="bst-value" class="text-input" type="number" placeholder="e.g. 45" aria-label="BST key value" />
+            </div>
+            <div class="btn-grid">
+              <button id="btn-insert" class="btn btn-primary" type="button">+ Insert</button>
+              <button id="btn-search" class="btn btn-cyan" type="button">🔍 Search</button>
+            </div>
+            <button id="btn-delete" class="btn btn-danger btn-full" type="button">− Delete (All 3 Cases)</button>
+          </div>
+
+          <!-- Column 2: Extremes & Presets -->
+          <div class="control-group">
+            <span class="control-label">Extremes &amp; Presets</span>
+            <div class="btn-grid">
+              <button id="btn-min" class="btn btn-orange" type="button">↙ Find Min</button>
+              <button id="btn-max" class="btn btn-orange" type="button">↘ Find Max</button>
+            </div>
+            <div class="btn-grid">
+              <button id="btn-random" class="btn" type="button">🎲 Build Random</button>
+              <button id="btn-clear" class="btn" type="button">Clear Tree</button>
+            </div>
+            <button id="btn-skew-preset" class="btn btn-full" type="button">⚠ Insert Sorted (Show Skew)</button>
+          </div>
+
+          <!-- Column 3: Speed & Legend -->
+          <div class="control-group">
+            <div class="speed-row">
+              <label class="control-label" for="bst-speed">Animation Speed</label>
+              <span id="bst-speed-val" class="mono-badge">1.0×</span>
+            </div>
+            <input id="bst-speed" class="range-slider" type="range" min="0.25" max="2.5" step="0.25" value="1" />
+            <div class="legend-row" style="margin-top: 0.5rem;">
+              <span class="legend-item"><span class="legend-swatch" style="background: #f97316;"></span>Comparing</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: #06b6d4;"></span>Path</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: #10b981;"></span>Found / Inserted</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: #a855f7;"></span>Inorder Successor</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card panel-card" style="grid-column: 1 / -1;">
+        <h2 class="panel-heading">Time &amp; Space Complexity</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Operation</th>
+                <th>Balanced (Average)</th>
+                <th>Skewed (Worst Case)</th>
+                <th>Space (Iterative / Recursive)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Search</td>
+                <td><span class="mono-badge good">O(log n)</span></td>
+                <td><span class="mono-badge warn">O(n)</span></td>
+                <td><span class="mono-badge">O(1) / O(h)</span></td>
+              </tr>
+              <tr>
+                <td>Insert</td>
+                <td><span class="mono-badge good">O(log n)</span></td>
+                <td><span class="mono-badge warn">O(n)</span></td>
+                <td><span class="mono-badge">O(1) / O(h)</span></td>
+              </tr>
+              <tr>
+                <td>Delete</td>
+                <td><span class="mono-badge good">O(log n)</span></td>
+                <td><span class="mono-badge warn">O(n)</span></td>
+                <td><span class="mono-badge">O(1) / O(h)</span></td>
+              </tr>
+              <tr>
+                <td>Find Min / Find Max</td>
+                <td><span class="mono-badge good">O(log n)</span></td>
+                <td><span class="mono-badge warn">O(n)</span></td>
+                <td><span class="mono-badge">O(1)</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Reference Code (Python / C) -->
+    <section class="glass-card tabs-card reveal" data-tabs aria-label="Implementation Code">
+      <div class="tabs-header">
+        <div class="tablist" role="tablist">
+          <button class="tab-btn" role="tab" id="code-py-tab" aria-selected="true" aria-controls="code-py-panel">Python</button>
+          <button class="tab-btn" role="tab" id="code-c-tab" aria-selected="false" aria-controls="code-c-panel" tabindex="-1">C</button>
+        </div>
+        <span class="tag">Reference Implementation</span>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="code-py-panel" aria-labelledby="code-py-tab">
+        <div class="code-block-wrap">
+          <div class="code-block-header">
+            <span>bst.py</span>
+            <button class="btn btn-sm" type="button" data-copy-target="bst-py-src">Copy</button>
+          </div>
+          <pre class="code-pre"><code id="bst-py-src">class Node:
+    def __init__(self, val):
+        self.val = val
+        self.left = None
+        self.right = None
+
+def insert(root, key):
+    if not root:
+        return Node(key)
+    if key &lt; root.val:
+        root.left = insert(root.left, key)
+    elif key &gt; root.val:
+        root.right = insert(root.right, key)
+    return root
+
+def delete(root, key):
+    if not root:
+        return None
+    if key &lt; root.val:
+        root.left = delete(root.left, key)
+    elif key &gt; root.val:
+        root.right = delete(root.right, key)
+    else:
+        if not root.left: return root.right   # Case 1 &amp; 2
+        if not root.right: return root.left   # Case 2
+        # Case 3: replace with inorder successor
+        succ = root.right
+        while succ.left:
+            succ = succ.left
+        root.val = succ.val
+        root.right = delete(root.right, succ.val)
+    return root</code></pre>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="code-c-panel" aria-labelledby="code-c-tab" hidden>
+        <div class="code-block-wrap">
+          <div class="code-block-header">
+            <span>bst.c</span>
+            <button class="btn btn-sm" type="button" data-copy-target="bst-c-src">Copy</button>
+          </div>
+          <pre class="code-pre"><code id="bst-c-src">typedef struct Node {
+    int val;
+    struct Node *left, *right;
+} Node;
+
+Node *minNode(Node *n) {
+    while (n &amp;&amp; n-&gt;left) n = n-&gt;left;
+    return n;
+}
+
+Node *deleteBST(Node *root, int key) {
+    if (!root) return NULL;
+    if (key &lt; root-&gt;val) root-&gt;left = deleteBST(root-&gt;left, key);
+    else if (key &gt; root-&gt;val) root-&gt;right = deleteBST(root-&gt;right, key);
+    else {
+        if (!root-&gt;left) { Node *t = root-&gt;right; free(root); return t; }
+        if (!root-&gt;right) { Node *t = root-&gt;left; free(root); return t; }
+        Node *succ = minNode(root-&gt;right);
+        root-&gt;val = succ-&gt;val;
+        root-&gt;right = deleteBST(root-&gt;right, succ-&gt;val);
+    }
+    return root;
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Key Points to Remember -->
+    <section class="keypoints-card reveal" aria-labelledby="keypoints-heading">
+      <h2 id="keypoints-heading">💡 Key Points to Remember</h2>
+      <ul class="keypoints-grid">
+        <li>
+          <span class="keypoint-bullet">1</span>
+          <span><strong>Strict Ordering Invariant:</strong> Every key in the left subtree is smaller than the root, and every key in the right subtree is larger — recursively at every node.</span>
+        </li>
+        <li>
+          <span class="keypoint-bullet">2</span>
+          <span><strong>Inorder = Sorted Output:</strong> Visiting Left → Root → Right on any BST always outputs keys in ascending sorted order.</span>
+        </li>
+        <li>
+          <span class="keypoint-bullet">3</span>
+          <span><strong>Two-Child Delete Preserves Order:</strong> Replacing a deleted node with its <strong>Inorder Successor</strong> (smallest key in right subtree) keeps the BST invariant intact.</span>
+        </li>
+        <li>
+          <span class="keypoint-bullet">4</span>
+          <span><strong>Insertion Order Matters:</strong> Sorted input creates a skewed tree of height <code>n</code>, motivating self-balancing <strong>AVL Trees</strong> in Module 05!</span>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong>DS Visualizer 3D</strong> — Module 04: Binary Search Tree</span>
+      <span><a href="./index.html">← Back to All Topics</a></span>
+    </div>
+  </footer>
+
+  <script type="module" src="./js/bst.js"></script>
+</body>
+</html>

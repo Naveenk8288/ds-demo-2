@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DS Visualizer 3D — Interactive 3D Data Structures</title>
+  <meta
+    name="description"
+    content="Interactive 3D visualizations of Circular Linked List, Sparse Matrix, Binary Tree, Binary Search Tree, AVL Tree, and Tree Traversals."
+  />
+
+  <!-- Preload starry night-lake background, moving rowboat, profile portrait & shining moon -->
+  <link rel="preload" as="image" href="./assets/night-lake-bg.jpg" />
+  <link rel="preload" as="image" href="./assets/boat.png" />
+  <link rel="preload" as="image" href="./assets/profile-photo.jpg" />
+  <link rel="preload" as="image" href="./assets/shining-moon.png" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <!-- Sticky Navigation -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="./index.html" aria-label="DS Visualizer 3D Home">
+        <span class="brand-mark" aria-hidden="true">◈</span>
+        <span>DS Visualizer <span class="brand-accent">3D</span></span>
+      </a>
+
+      <nav aria-label="Primary Navigation">
+        <ul id="nav-links" class="nav-links">
+          <li><a href="./index.html" class="active" aria-current="page">Home</a></li>
+          <li><a href="./circular-list.html">Circular List</a></li>
+          <li><a href="./sparse-matrix.html">Sparse Matrix</a></li>
+          <li><a href="./binary-tree.html">Binary Tree</a></li>
+          <li><a href="./bst.html">BST</a></li>
+          <li><a href="./avl.html">AVL</a></li>
+          <li><a href="./traversals.html">Traversals</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button
+          id="btn-my-profile"
+          class="profile-nav-btn"
+          type="button"
+          aria-haspopup="dialog"
+          aria-controls="profile-modal"
+          aria-expanded="false"
+        >
+          <img class="profile-nav-thumb" src="./assets/profile-photo.jpg" alt="" aria-hidden="true" />
+          <span>My Profile</span>
+        </button>
+        <button
+          id="theme-toggle"
+          class="icon-btn"
+          type="button"
+          aria-label="Switch to light theme"
+          title="Switch to light theme"
+        >
+          ☀️
+        </button>
+        <button
+          id="nav-toggle"
+          class="icon-btn nav-toggle"
+          type="button"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="nav-links"
+        >
+          ☰
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Full-Width Hero over Live Animated Night-Lake & Moving Boat -->
+    <section class="hero" aria-label="Hero Banner">
+      <div class="hero-overlay" aria-hidden="true"></div>
+
+      <div class="container hero-content">
+        <div class="hero-badge">
+          <span class="hero-badge-dot" aria-hidden="true"></span>
+          <span>Live Classroom &amp; Interactive 3D Lab</span>
+        </div>
+
+        <h1 class="hero-title">
+          Explore <span class="hero-title-gradient">Data Structures</span> in 3D
+        </h1>
+
+        <p class="hero-subtitle">
+          Circular Linked List, Sparse Matrix, Binary Tree, BST, AVL Tree and Traversals
+        </p>
+
+        <div class="hero-cta-row">
+          <a href="#topics" class="btn btn-primary btn-lg">Start Learning →</a>
+          <a href="./avl.html" class="btn btn-ghost btn-lg">Jump to AVL Rotations 3D</a>
+        </div>
+
+        <div class="hero-meta-strip" aria-label="Key capabilities">
+          <span class="hero-meta-item">🖱️ Orbit · Zoom · Pan 3D Scenes</span>
+          <span class="hero-meta-item">🎬 Narrated Auto-Play Demos</span>
+          <span class="hero-meta-item">⚡ Live Pseudocode Line Sync</span>
+          <span class="hero-meta-item">🌗 Projector-Ready Dark &amp; Light Modes</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Six Interactive Topic Cards -->
+    <section id="topics" class="section" aria-labelledby="topics-heading">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <h2 id="topics-heading" class="section-title">Choose a Data Structure to Explore</h2>
+            <p class="section-desc">
+              Each module pairs a structured concept overview with a real-time Three.js 3D playground,
+              step-by-step narration, live pseudocode, and Python/C implementations.
+            </p>
+          </div>
+          <a href="./circular-list.html" class="btn btn-cyan">Begin Module 01 →</a>
+        </div>
+
+        <div class="topics-grid">
+          <!-- Topic 1 -->
+          <a
+            href="./circular-list.html"
+            class="topic-card reveal"
+            style="--card-accent: var(--accent-cyan); --card-glow: var(--accent-cyan-glow);"
+          >
+            <div class="topic-card-top">
+              <div class="topic-icon" aria-hidden="true">↻</div>
+              <span class="topic-num">01 / RING</span>
+            </div>
+            <h3>Circular Linked List</h3>
+            <p>
+              Watch nodes form a continuous ring with zero NULL pointers. Toggle between Circular Singly
+              and Circular Doubly links with curved 3D arrows and a glowing traversal pointer.
+            </p>
+            <div class="topic-tags">
+              <span class="tag">Singly &amp; Doubly</span>
+              <span class="tag">HEAD / TAIL</span>
+              <span class="tag">Round-Robin</span>
+            </div>
+            <span class="topic-card-cta">Launch 3D Ring Visualizer →</span>
+          </a>
+
+          <!-- Topic 2 -->
+          <a
+            href="./sparse-matrix.html"
+            class="topic-card reveal"
+            style="--card-accent: var(--accent-orange); --card-glow: var(--accent-orange-glow);"
+          >
+            <div class="topic-card-top">
+              <div class="topic-icon" aria-hidden="true">▦</div>
+              <span class="topic-num">02 / MATRIX</span>
+            </div>
+            <h3>Sparse Matrix</h3>
+            <p>
+              Visualize dense zero grids alongside towering non-zero 3D bars. Convert to Triplet and CSR
+              forms, animate transpose arcs, add two matrices, and measure exact memory saved.
+            </p>
+            <div class="topic-tags">
+              <span class="tag">Triplet &amp; CSR</span>
+              <span class="tag">3D Transpose</span>
+              <span class="tag">Memory Savings %</span>
+            </div>
+            <span class="topic-card-cta">Launch 3D Matrix Visualizer →</span>
+          </a>
+
+          <!-- Topic 3 -->
+          <a
+            href="./binary-tree.html"
+            class="topic-card reveal"
+            style="--card-accent: var(--accent-blue); --card-glow: var(--accent-blue-glow);"
+          >
+            <div class="topic-card-top">
+              <div class="topic-icon" aria-hidden="true">⑂</div>
+              <span class="topic-num">03 / HIERARCHY</span>
+            </div>
+            <h3>Binary Tree</h3>
+            <p>
+              Build level-order trees in 3D space, click any sphere to highlight its parent, children,
+              and sibling, inspect root &amp; leaves, and auto-classify Full, Complete, Perfect, or Skewed trees.
+            </p>
+            <div class="topic-tags">
+              <span class="tag">Click Inspector</span>
+              <span class="tag">Identify Type</span>
+              <span class="tag">Level-Order</span>
+            </div>
+            <span class="topic-card-cta">Launch Binary Tree Visualizer →</span>
+          </a>
+
+          <!-- Topic 4 -->
+          <a
+            href="./bst.html"
+            class="topic-card reveal"
+            style="--card-accent: var(--accent-purple); --card-glow: var(--accent-purple-glow);"
+          >
+            <div class="topic-card-top">
+              <div class="topic-icon" aria-hidden="true">⧖</div>
+              <span class="topic-num">04 / ORDERED</span>
+            </div>
+            <h3>Binary Search Tree (BST)</h3>
+            <p>
+              Follow animated left/right comparison beams with live narration, walk through all three
+              deletion cases (including inorder successor), find Min/Max, and spot skew degradation.
+            </p>
+            <div class="topic-tags">
+              <span class="tag">3-Case Delete</span>
+              <span class="tag">Search Path</span>
+              <span class="tag">Skew Warning</span>
+            </div>
+            <span class="topic-card-cta">Launch BST Visualizer →</span>
+          </a>
+
+          <!-- Topic 5 -->
+          <a
+            href="./avl.html"
+            class="topic-card reveal"
+            style="--card-accent: var(--accent-green); --card-glow: rgba(16, 185, 129, 0.35);"
+          >
+            <div class="topic-card-top">
+              <div class="topic-icon" aria-hidden="true">⚖</div>
+              <span class="topic-num">05 / BALANCED</span>
+            </div>
+            <h3>AVL Tree</h3>
+            <p>
+              See live color-coded balance factors on every node, watch LL, RR, LR, and RL rotations glide
+              smoothly into place, and compare skewed BST vs. balanced AVL side-by-side.
+            </p>
+            <div class="topic-tags">
+              <span class="tag">LL · RR · LR · RL</span>
+              <span class="tag">Balance Factors</span>
+              <span class="tag">BST vs AVL Mode</span>
+            </div>
+            <span class="topic-card-cta">Launch AVL Tree Visualizer →</span>
+          </a>
+
+          <!-- Topic 6 -->
+          <a
+            href="./traversals.html"
+            class="topic-card reveal"
+            style="--card-accent: var(--accent-cyan); --card-glow: var(--accent-blue-glow);"
+          >
+            <div class="topic-card-top">
+              <div class="topic-icon" aria-hidden="true">⇝</div>
+              <span class="topic-num">06 / WALK</span>
+            </div>
+            <h3>Tree Traversals</h3>
+            <p>
+              Step through Inorder, Preorder, Postorder, and Level-Order walks with a glowing 3D pointer,
+              numbered visit badges, live Recursion Call Stack / BFS Queue, and a 4-way comparison table.
+            </p>
+            <div class="topic-tags">
+              <span class="tag">DFS &amp; BFS</span>
+              <span class="tag">Call Stack / Queue</span>
+              <span class="tag">Compare All 4</span>
+            </div>
+            <span class="topic-card-cta">Launch Traversals Visualizer →</span>
+          </a>
+        </div>
+
+        <!-- Classroom Feature Strip -->
+        <div class="features-strip reveal">
+          <div class="feature-tile">
+            <h4>Projector-Ready Controls</h4>
+            <p>Large labels, Enter-to-submit inputs, Focus fullscreen button, and adjustable animation speed.</p>
+          </div>
+          <div class="feature-tile">
+            <h4>One-Click Classroom Demos</h4>
+            <p>Every topic ships with a narrated Run Demo sequence that showcases key concepts hands-free.</p>
+          </div>
+          <div class="feature-tile">
+            <h4>Pseudocode + Python &amp; C</h4>
+            <p>Watch lines highlight live as algorithms run, then copy idiomatic Python or C code in one click.</p>
+          </div>
+          <div class="feature-tile">
+            <h4>Zero Build · Pure ES Modules</h4>
+            <p>Clean, commented vanilla JavaScript and Three.js code students can inspect directly in the browser.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong>DS Visualizer 3D</strong> — Interactive Classroom Data Structures Demo</span>
+      <span>Built with Vanilla JS ES Modules &amp; Three.js r160</span>
+    </div>
+  </footer>
+
+  <!-- Full-Screen "My Profile" Space Showcase Overlay -->
+  <div
+    id="profile-modal"
+    class="profile-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="profile-project-heading"
+    hidden
+  >
+    <video
+      id="profile-bg-video"
+      class="profile-bg-video"
+      autoplay
+      loop
+      muted
+      playsinline
+      preload="metadata"
+      aria-hidden="true"
+    >
+      <source
+        src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260613_180732_a54afbf6-b30d-470e-861f-669871f09f67.mp4"
+        type="video/mp4"
+      />
+      <source src="./assets/profile-bg.mp4" type="video/mp4" />
+    </video>
+    <canvas id="profile-stars-canvas" class="profile-stars-canvas" aria-hidden="true"></canvas>
+    <div class="profile-modal-scrim" aria-hidden="true"></div>
+
+    <button id="btn-close-profile" class="profile-close-btn" type="button" aria-label="Close My Profile">
+      ← Back to Home
+    </button>
+
+    <div class="profile-showcase">
+      <!-- Circular Profile Photo with Rotating Shining Moon Behind & Surrounding It -->
+      <div class="profile-moon-stage">
+        <div class="profile-moon-aura" aria-hidden="true"></div>
+        <img
+          class="profile-moon-disc"
+          src="./assets/shining-moon.png"
+          alt=""
+          aria-hidden="true"
+        />
+        <div class="profile-moon-orbit" aria-hidden="true"></div>
+        <div class="profile-avatar-ring">
+          <img
+            class="profile-avatar-img"
+            src="./assets/profile-photo.jpg"
+            alt="Naveena Kanakannanavar"
+          />
+        </div>
+      </div>
+
+      <!-- Project & Student Information Card -->
+      <div class="profile-info-card">
+        <h2 id="profile-project-heading" class="profile-project-title">
+          DATA STRUCTURE MINI PROJECT 2
+        </h2>
+
+        <div class="profile-details-grid">
+          <div class="profile-detail-item">
+            <span class="profile-detail-label">NAME</span>
+            <span class="profile-detail-value">Naveena Kanakannanavar</span>
+          </div>
+
+          <div class="profile-detail-item">
+            <span class="profile-detail-label">USN</span>
+            <span class="profile-detail-value">1GA25AI030</span>
+          </div>
+
+          <div class="profile-detail-item full-span">
+            <span class="profile-detail-label">BRANCH</span>
+            <span class="profile-detail-value">Artificial Intelligence and Machine Learning</span>
+          </div>
+
+          <div class="profile-detail-item full-span">
+            <span class="profile-detail-label">UNDER THE GUIDANCE OF</span>
+            <span class="profile-detail-value">Prof. Christlin Shanuja</span>
+          </div>
+        </div>
+
+        <div class="profile-card-footer">
+          <button id="btn-profile-explore" class="btn btn-primary" type="button">
+            Start Exploring 3D Data Structures →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

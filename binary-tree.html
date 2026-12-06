@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Binary Tree 3D — DS Visualizer 3D</title>
+
+  <link rel="preload" as="image" href="./assets/night-lake-bg.jpg" />
+  <link rel="preload" as="image" href="./assets/boat.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">◈</span>
+        <span>DS Visualizer <span class="brand-accent">3D</span></span>
+      </a>
+      <nav aria-label="Primary Navigation">
+        <ul id="nav-links" class="nav-links">
+          <li><a href="./index.html">Home</a></li>
+          <li><a href="./circular-list.html">Circular List</a></li>
+          <li><a href="./sparse-matrix.html">Sparse Matrix</a></li>
+          <li><a href="./binary-tree.html" class="active" aria-current="page">Binary Tree</a></li>
+          <li><a href="./bst.html">BST</a></li>
+          <li><a href="./avl.html">AVL</a></li>
+          <li><a href="./traversals.html">Traversals</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch theme">☀️</button>
+        <button id="nav-toggle" class="icon-btn nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false"
+          aria-controls="nav-links">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="page-header">
+    <div class="page-header-overlay" aria-hidden="true"></div>
+    <div class="container page-header-content">
+      <div>
+        <div class="page-kicker">Module 03 · Hierarchical Data Structure</div>
+        <h1 class="page-title">Binary Tree</h1>
+        <p class="page-subtitle">
+          A foundational tree where every node has at most two children — left and right. Click any 3D sphere to inspect
+          its family relationships.
+        </p>
+      </div>
+      <a href="./bst.html" class="btn btn-ghost">Next: Binary Search Tree →</a>
+    </div>
+  </section>
+
+  <main class="container topic-main">
+    <!-- 1. Introduction Tabbed Card -->
+    <section class="glass-card tabs-card reveal" data-tabs aria-label="Binary Tree Introduction">
+      <div class="tabs-header">
+        <div class="tablist" role="tablist" aria-label="Introduction sections">
+          <button class="tab-btn" role="tab" id="tab-overview" aria-selected="true"
+            aria-controls="panel-overview">Overview &amp; Terminology</button>
+          <button class="tab-btn" role="tab" id="tab-types" aria-selected="false" aria-controls="panel-types"
+            tabindex="-1">Types of Binary Trees</button>
+          <button class="tab-btn" role="tab" id="tab-example" aria-selected="false" aria-controls="panel-example"
+            tabindex="-1">Real-Life Examples</button>
+          <button class="tab-btn" role="tab" id="tab-code" aria-selected="false" aria-controls="panel-code"
+            tabindex="-1">Node Structure</button>
+        </div>
+        <span class="tag">Max 2 Children · Recursive</span>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
+        <div class="intro-grid">
+          <div class="intro-box">
+            <h3>Definition</h3>
+            <p>
+              A <strong>Binary Tree</strong> is a non-linear hierarchical data structure in which every node has
+              <strong>at most two children</strong>, referred to as the <code>left</code> child and the
+              <code>right</code> child.
+            </p>
+            <p>
+              Unlike a BST, a general Binary Tree imposes no ordering constraint between node values — nodes are
+              commonly inserted in level-order (breadth-first).
+            </p>
+          </div>
+          <div class="intro-box">
+            <h3>Essential Terminology</h3>
+            <ul>
+              <li><strong>Root:</strong> The topmost node with no parent.</li>
+              <li><strong>Leaf:</strong> A node with zero children (<code>left == right == NULL</code>).</li>
+              <li><strong>Parent / Child / Sibling:</strong> Direct ancestor, direct descendants, and nodes sharing the
+                same parent.</li>
+              <li><strong>Depth &amp; Level:</strong> Distance from the root (Root is at Depth 0 / Level 1).</li>
+              <li><strong>Height:</strong> Longest downward path of nodes (or edges) from root to a leaf.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-types" aria-labelledby="tab-types" hidden>
+        <div class="types-grid">
+          <div class="type-pill-card">
+            <h4>Full Binary Tree</h4>
+            <p>Every node has either <strong>0 or 2 children</strong> — never a single child.</p>
+          </div>
+          <div class="type-pill-card">
+            <h4>Complete Binary Tree</h4>
+            <p>All levels are completely filled except possibly the last, which is filled strictly from <strong>left to
+                right</strong>.</p>
+          </div>
+          <div class="type-pill-card">
+            <h4>Perfect Binary Tree</h4>
+            <p>Every internal node has 2 children and all leaves lie at the exact same level (<code>n = 2ʰ − 1</code>).
+            </p>
+          </div>
+          <div class="type-pill-card">
+            <h4>Balanced Binary Tree</h4>
+            <p>For every node, the height difference between its left and right subtrees is at most <code>1</code>.</p>
+          </div>
+          <div class="type-pill-card">
+            <h4>Skewed (Left / Right)</h4>
+            <p>All nodes lean exclusively to the left (Left-Skewed) or exclusively to the right (Right-Skewed).</p>
+          </div>
+          <div class="type-pill-card">
+            <h4>Degenerate Tree</h4>
+            <p>Every internal node has only 1 child — behaving structurally like a linked list (height =
+              <code>n</code>).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-example" aria-labelledby="tab-example" hidden>
+        <div class="types-grid">
+          <div class="type-pill-card">
+            <h4>➗ Expression Trees</h4>
+            <p>Compilers parse arithmetic expressions like <code>(a + b) * c</code> into binary trees where operators
+              are internal nodes and operands are leaves.</p>
+          </div>
+          <div class="type-pill-card">
+            <h4>📁 Hierarchical File Systems</h4>
+            <p>Directory hierarchies and DOM trees organize nested folders, files, and UI components recursively.</p>
+          </div>
+          <div class="type-pill-card">
+            <h4>🤖 Decision Trees (ML)</h4>
+            <p>Binary yes/no split rules at each internal node classify data cleanly down to leaf predictions.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-code" aria-labelledby="tab-code" hidden>
+        <div class="code-block-wrap">
+          <div class="code-block-header">
+            <span>Binary Tree Node</span>
+            <button class="btn btn-sm" type="button" data-copy-target="intro-bt-code">Copy</button>
+          </div>
+          <pre class="code-pre"><code id="intro-bt-code">class TreeNode:
+    def __init__(self, val):
+        self.val = val
+        self.left = None
+        self.right = None</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 & 3. 3D Workspace + Live Classification, Node Inspector & Pseudocode Sidebar -->
+    <section class="workspace-grid workspace-traversals" aria-label="Interactive 3D Binary Tree Workspace">
+      <div class="stage-column">
+        <div id="bt-stage" class="canvas-stage">
+          <div class="canvas-hud" aria-live="polite">
+            <span class="hud-pill">Nodes: <strong id="hud-nodes">0</strong> / 31</span>
+            <span class="hud-pill">Height: <strong id="hud-height">0</strong></span>
+            <span class="hud-pill">Leaves: <strong id="hud-leaves">0</strong></span>
+            <span class="hud-pill">Internal: <strong id="hud-internal">0</strong></span>
+          </div>
+
+          <div class="canvas-toolbar">
+            <button id="btn-reset-view" class="btn btn-sm btn-ghost" type="button">⟲ Reset View</button>
+            <button id="btn-auto-rotate" class="btn btn-sm btn-ghost" type="button" aria-pressed="false">⟳
+              Auto-Rotate</button>
+            <button class="btn btn-sm btn-ghost" type="button" data-expand-stage="bt-stage" aria-pressed="false">⛶
+              Focus</button>
+          </div>
+
+          <div id="bt-canvas" class="three-mount" aria-label="3D Binary Tree Canvas"></div>
+
+          <div class="canvas-hint">Click any node sphere to inspect Parent, Children &amp; Sibling</div>
+        </div>
+
+        <div id="status-bar" class="status-bar" role="status" aria-live="polite" data-type="info">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-text">Ready! Insert values (level-order), click any node in 3D, or click Identify
+            Type.</span>
+        </div>
+      </div>
+
+      <!-- Right Sidebar: Tree Type Classification (+ Selected Node Inspector) & Pseudocode -->
+      <aside class="trav-live-sidebar" aria-label="Tree Type Classification and Pseudocode">
+        <!-- Tree Type Classification & Clicked Node Inspector -->
+        <div class="glass-card panel-card">
+          <div class="panel-heading">
+            <span>Tree Type Classification</span>
+            <span class="tag">Click "Identify Tree Type"</span>
+          </div>
+          <div id="type-badges" class="chip-list">
+            <span style="color: var(--text-muted); font-size: 0.9rem;">Click "Identify Tree Type" to analyze Full,
+              Complete, Perfect, Balanced, Skewed, and Degenerate properties.</span>
+          </div>
+          <div class="divider"></div>
+          <div class="panel-heading">
+            <span>Selected Node Inspector</span>
+            <span class="tag">Click a 3D Sphere</span>
+          </div>
+          <div id="node-inspector" class="intro-box" style="margin: 0;">
+            <p style="margin: 0; color: var(--text-muted);">
+              Click any sphere in the 3D scene to highlight its <strong>Parent</strong> (purple),
+              <strong>Children</strong> (green), and <strong>Sibling</strong> (orange).
+            </p>
+          </div>
+        </div>
+
+        <!-- Pseudocode -->
+        <div class="glass-card panel-card">
+          <div class="panel-heading">
+            <span id="pseudo-title">Pseudocode — Level-Order Insert</span>
+            <span class="tag">Live Line Highlight</span>
+          </div>
+          <div id="pseudo-box" class="pseudocode-box"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 4. Swapped Full-Width Controls + Operation Log & Complexity -->
+    <section class="analysis-grid" aria-label="Binary Tree Controls and Analysis">
+      <div class="glass-card trav-controls-wide" aria-label="Binary Tree Controls">
+        <div class="panel-heading">
+          <span>Controls</span>
+          <button id="btn-run-demo" class="btn btn-sm btn-purple" type="button">▶ Run Demo</button>
+        </div>
+
+        <div class="trav-controls-grid">
+          <!-- Column 1: Value & Insert/Delete + Shape Presets -->
+          <div class="control-group">
+            <label class="control-label" for="bt-value">Node Value &amp; Presets</label>
+            <div class="input-row">
+              <input id="bt-value" class="text-input" type="number" placeholder="e.g. 42" aria-label="Node value" />
+            </div>
+            <div class="btn-grid">
+              <button id="btn-insert" class="btn btn-primary" type="button">+ Insert (BFS)</button>
+              <button id="btn-delete" class="btn btn-danger" type="button">− Delete Value</button>
+            </div>
+            <div class="btn-grid-3">
+              <button id="preset-perfect" class="btn btn-sm" type="button">Perfect (7)</button>
+              <button id="preset-skewed" class="btn btn-sm" type="button">Skewed</button>
+              <button id="preset-full" class="btn btn-sm" type="button">Full (5)</button>
+            </div>
+          </div>
+
+          <!-- Column 2: Inspect, Classify & Highlights -->
+          <div class="control-group">
+            <span class="control-label">Inspect &amp; Classify</span>
+            <button id="btn-identify" class="btn btn-orange btn-full" type="button">🔎 Identify Tree Type</button>
+            <div class="btn-grid">
+              <button id="btn-show-props" class="btn btn-sm" type="button">📊 Show Properties</button>
+              <button id="btn-random" class="btn btn-cyan btn-sm" type="button">🎲 Build Random</button>
+            </div>
+            <div class="btn-grid-3">
+              <button id="btn-hl-root" class="btn btn-sm" type="button" aria-pressed="false">★ Root</button>
+              <button id="btn-hl-leaves" class="btn btn-sm" type="button" aria-pressed="false">🍃 Leaves</button>
+              <button id="btn-clear" class="btn btn-sm" type="button">Clear</button>
+            </div>
+          </div>
+
+          <!-- Column 3: Speed & Legend -->
+          <div class="control-group">
+            <div class="speed-row">
+              <label class="control-label" for="bt-speed">Animation Speed</label>
+              <span id="bt-speed-val" class="mono-badge">1.0×</span>
+            </div>
+            <input id="bt-speed" class="range-slider" type="range" min="0.25" max="2.5" step="0.25" value="1" />
+            <div class="legend-row" style="margin-top: 0.5rem;">
+              <span class="legend-item"><span class="legend-swatch" style="background: #06b6d4;"></span>Selected</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: #a855f7;"></span>Parent</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: #10b981;"></span>Children / Leaf</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: #f97316;"></span>Sibling / Root</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Operation Log -->
+      <div class="glass-card panel-card">
+        <div class="panel-heading">
+          <span>Operation Log</span>
+          <button id="btn-clear-log" class="btn btn-sm" type="button">Clear</button>
+        </div>
+        <ul id="op-log" class="op-log">
+          <li class="op-log-item log-empty">Operations will appear here.</li>
+        </ul>
+      </div>
+
+      <!-- Complexity Table -->
+      <div class="glass-card panel-card">
+        <h2 class="panel-heading">Time &amp; Space Complexity</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Operation</th>
+                <th>Time</th>
+                <th>Space</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Level-Order Insert</td>
+                <td><span class="mono-badge warn">O(n)</span></td>
+                <td><span class="mono-badge warn">O(n)</span></td>
+                <td>BFS queue finds first open child slot</td>
+              </tr>
+              <tr>
+                <td>Delete by Value</td>
+                <td><span class="mono-badge warn">O(n)</span></td>
+                <td><span class="mono-badge warn">O(n)</span></td>
+                <td>Swaps with deepest rightmost node</td>
+              </tr>
+              <tr>
+                <td>Search / Properties</td>
+                <td><span class="mono-badge warn">O(n)</span></td>
+                <td><span class="mono-badge">O(h)</span></td>
+                <td>No ordering invariant — must inspect nodes</td>
+              </tr>
+              <tr>
+                <td>Identify Type</td>
+                <td><span class="mono-badge warn">O(n)</span></td>
+                <td><span class="mono-badge">O(n)</span></td>
+                <td>Single BFS/DFS pass checks all rules</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Reference Code (Python / C) -->
+    <section class="glass-card tabs-card reveal" data-tabs aria-label="Implementation Code">
+      <div class="tabs-header">
+        <div class="tablist" role="tablist">
+          <button class="tab-btn" role="tab" id="code-py-tab" aria-selected="true"
+            aria-controls="code-py-panel">Python</button>
+          <button class="tab-btn" role="tab" id="code-c-tab" aria-selected="false" aria-controls="code-c-panel"
+            tabindex="-1">C</button>
+        </div>
+        <span class="tag">Reference Implementation</span>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="code-py-panel" aria-labelledby="code-py-tab">
+        <div class="code-block-wrap">
+          <div class="code-block-header">
+            <span>binary_tree.py</span>
+            <button class="btn btn-sm" type="button" data-copy-target="bt-py-src">Copy</button>
+          </div>
+          <pre class="code-pre"><code id="bt-py-src">from collections import deque
+
+class Node:
+    def __init__(self, val):
+        self.val = val
+        self.left = None
+        self.right = None
+
+def insert_level_order(root, val):
+    new_node = Node(val)
+    if not root:
+        return new_node
+    q = deque([root])
+    while q:
+        curr = q.popleft()
+        if not curr.left:
+            curr.left = new_node
+            return root
+        q.append(curr.left)
+        if not curr.right:
+            curr.right = new_node
+            return root
+        q.append(curr.right)
+
+def height(node):
+    if not node:
+        return 0
+    return 1 + max(height(node.left), height(node.right))</code></pre>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="code-c-panel" aria-labelledby="code-c-tab" hidden>
+        <div class="code-block-wrap">
+          <div class="code-block-header">
+            <span>binary_tree.c</span>
+            <button class="btn btn-sm" type="button" data-copy-target="bt-c-src">Copy</button>
+          </div>
+          <pre class="code-pre"><code id="bt-c-src">#include &lt;stdlib.h&gt;
+
+typedef struct Node {
+    int val;
+    struct Node *left;
+    struct Node *right;
+} Node;
+
+Node *createNode(int val) {
+    Node *n = (Node *)malloc(sizeof(Node));
+    n-&gt;val = val;
+    n-&gt;left = n-&gt;right = NULL;
+    return n;
+}
+
+int treeHeight(Node *root) {
+    if (!root) return 0;
+    int lh = treeHeight(root-&gt;left);
+    int rh = treeHeight(root-&gt;right);
+    return 1 + (lh &gt; rh ? lh : rh);
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Key Points to Remember -->
+    <section class="keypoints-card reveal" aria-labelledby="keypoints-heading">
+      <h2 id="keypoints-heading">💡 Key Points to Remember</h2>
+      <ul class="keypoints-grid">
+        <li>
+          <span class="keypoint-bullet">1</span>
+          <span><strong>Maximum Nodes at Level L:</strong> A binary tree can hold at most <code>2^(L−1)</code> nodes at
+            level <code>L</code> (1-indexed), and at most <code>2^h − 1</code> total nodes of height
+            <code>h</code>.</span>
+        </li>
+        <li>
+          <span class="keypoint-bullet">2</span>
+          <span><strong>Perfect ⇒ Complete &amp; Full:</strong> Every Perfect Binary Tree is automatically Full,
+            Complete, and Balanced — though the converse is not always true!</span>
+        </li>
+        <li>
+          <span class="keypoint-bullet">3</span>
+          <span><strong>Level-Order Insert Builds Complete Trees:</strong> Filling slots left-to-right via BFS
+            guarantees a Complete Binary Tree (the exact layout used by Binary Heaps).</span>
+        </li>
+        <li>
+          <span class="keypoint-bullet">4</span>
+          <span><strong>No Ordering Constraint:</strong> Searching a plain Binary Tree takes <code>O(n)</code> time —
+            add the ordering rule (<code>left &lt; node &lt; right</code>) to get a BST.</span>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong>DS Visualizer 3D</strong> — Module 03: Binary Tree</span>
+      <span><a href="./index.html">← Back to All Topics</a></span>
+    </div>
+  </footer>
+
+  <script type="module" src="./js/binary-tree.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sparse Matrix 3D — DS Visualizer 3D</title>
+
+  <link rel="preload" as="image" href="./assets/night-lake-bg.jpg" />
+  <link rel="preload" as="image" href="./assets/boat.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/style.css" />
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">◈</span>
+        <span>DS Visualizer <span class="brand-accent">3D</span></span>
+      </a>
+      <nav aria-label="Primary Navigation">
+        <ul id="nav-links" class="nav-links">
+          <li><a href="./index.html">Home</a></li>
+          <li><a href="./circular-list.html">Circular List</a></li>
+          <li><a href="./sparse-matrix.html" class="active" aria-current="page">Sparse Matrix</a></li>
+          <li><a href="./binary-tree.html">Binary Tree</a></li>
+          <li><a href="./bst.html">BST</a></li>
+          <li><a href="./avl.html">AVL</a></li>
+          <li><a href="./traversals.html">Traversals</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch theme">☀️</button>
+        <button id="nav-toggle" class="icon-btn nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav-links">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="page-header">
+    <div class="page-header-overlay" aria-hidden="true"></div>
+    <div class="container page-header-content">
+      <div>
+        <div class="page-kicker">Module 02 · Compressed 2D Storage</div>
+        <h1 class="page-title">Sparse Matrix</h1>
+        <p class="page-subtitle">
+          Store only non-zero entries to save massive memory and skip useless zero multiplications across huge grids.
+        </p>
+      </div>
+      <a href="./binary-tree.html" class="btn btn-ghost">Next: Binary Tree →</a>
+    </div>
+  </section>
+
+  <main class="container topic-main">
+    <!-- 1. Introduction Tabbed Card -->
+    <section class="glass-card tabs-card reveal" data-tabs aria-label="Sparse Matrix Introduction">
+      <div class="tabs-header">
+        <div class="tablist" role="tablist" aria-label="Introduction sections">
+          <button class="tab-btn" role="tab" id="tab-overview" aria-selected="true" aria-controls="panel-overview">Overview</button>
+          <button class="tab-btn" role="tab" id="tab-types" aria-selected="false" aria-controls="panel-types" tabindex="-1">Representations</button>
+          <button class="tab-btn" role="tab" id="tab-example" aria-selected="false" aria-controls="panel-example" tabindex="-1">Real-Life Examples</button>
+          <button class="tab-btn" role="tab" id="tab-code" aria-selected="false" aria-controls="panel-code" tabindex="-1">Triplet Struct</button>
+        </div>
+        <span class="tag">Memory Optimization · O(nnz)</span>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
+        <div class="intro-grid">
+          <div class="intro-box">
+            <h3>What is a Sparse Matrix?</h3>
+            <p>
+              A <strong>Sparse Matrix</strong> is a 2D matrix in which the vast majority of elements are <strong>zero</strong>.
+              Storing every zero in a standard 2D array wastes RAM and forces algorithms to loop over meaningless zeros.
+            </p>
+            <p>
+              By compressing the matrix to store only <strong>non-zero values</strong> and their coordinates, memory shrinks from <code>O(R × C)</code> down to <code>O(NNZ)</code>.
+            </p>
+          </div>
+          <div class="intro-box">
+            <h3>When Does Sparse Representation Save Memory?</h3>
+            <ul>
+              <li><strong>Full 2D Array:</strong> <code>R × C</code> integers.</li>
+              <li><strong>Triplet (COO) Table:</strong> <code>(NNZ + 1) × 3</code> integers (header + 3 columns per non-zero).</li>
+              <li><strong>Break-even rule:</strong> Triplet form saves memory whenever <code>NNZ &lt; (R × C) / 3 − 1</code> (roughly &lt; 30% density).</li>
+              <li><strong>Faster Operations:</strong> Transpose and addition operate only on non-zero tuples!</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-types" aria-labelledby="tab-types" hidden>
+        <div class="types-grid">
+          <div class="type-pill-card">
+            <h4>1. Triplet (COO) Representation</h4>
+            <p>
+              Stores a compact table of <code>(row, col, value)</code> tuples for every non-zero element, plus an optional header row <code>(rows, cols, nnz)</code>. Simple and ideal for building or transposing matrices.
+            </p>
+          </div>
+          <div class="type-pill-card">
+            <h4>2. Linked List Representation</h4>
+            <p>
+              Each non-zero entry is a node containing <code>(row, col, value, next_row, next_col)</code>. Great when non-zero elements are inserted or deleted dynamically at runtime.
+            </p>
+          </div>
+          <div class="type-pill-card">
+            <h4>3. CSR (Compressed Sparse Row)</h4>
+            <p>
+              Uses three 1D arrays — <code>values[]</code>, <code>col_idx[]</code>, and <code>row_ptr[]</code> — avoiding repeated row indices. The industry standard for fast sparse matrix-vector multiplication (SpMV).
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-example" aria-labelledby="tab-example" hidden>
+        <div class="types-grid">
+          <div class="type-pill-card">
+            <h4>🌐 Social Network Graphs</h4>
+            <p>A network of 10 million users has 10¹⁴ possible friendships, yet each person averages only a few hundred connections (&gt;99.99% zeros).</p>
+          </div>
+          <div class="type-pill-card">
+            <h4>🎬 Recommendation Systems</h4>
+            <p>Netflix or Amazon user-item rating matrices have millions of products where each user rates only a tiny fraction.</p>
+          </div>
+          <div class="type-pill-card">
+            <h4>🔬 Scientific Computing &amp; ML</h4>
+            <p>Finite-element physics meshes, circuit simulators, and TF-IDF NLP word matrices rely on CSR sparse storage.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-code" aria-labelledby="tab-code" hidden>
+        <div class="code-block-wrap">
+          <div class="code-block-header">
+            <span>Triplet Entry Format</span>
+            <button class="btn btn-sm" type="button" data-copy-target="intro-sm-code">Copy</button>
+          </div>
+          <pre class="code-pre"><code id="intro-sm-code"># Triplet format: list of (row, col, value) for non-zero cells only
+triplets = [
+    (0, 2, 15),
+    (1, 0, 22),
+    (3, 4, 18),
+]
+# Transpose simply swaps (row, col) -> (col, row) and sorts!</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 & 3. 3D Workspace + Controls -->
+    <section class="workspace-grid" aria-label="Interactive 3D Sparse Matrix Workspace">
+      <div class="stage-column">
+        <div id="sm-stage" class="canvas-stage">
+          <div class="canvas-hud" aria-live="polite">
+            <span class="hud-pill">Size: <strong id="hud-size">5 × 5</strong></span>
+            <span class="hud-pill">Non-Zero: <strong id="hud-nnz">0</strong></span>
+            <span class="hud-pill">Density: <strong id="hud-density">0%</strong></span>
+            <span class="hud-pill">Saved: <strong id="hud-saved">0%</strong></span>
+          </div>
+
+          <div class="canvas-toolbar">
+            <button id="btn-reset-view" class="btn btn-sm btn-ghost" type="button">⟲ Reset View</button>
+            <button id="btn-auto-rotate" class="btn btn-sm btn-ghost" type="button" aria-pressed="false">⟳ Auto-Rotate</button>
+            <button class="btn btn-sm btn-ghost" type="button" data-expand-stage="sm-stage" aria-pressed="false">⛶ Focus</button>
+          </div>
+
+          <div id="sm-canvas" class="three-mount" aria-label="3D Sparse Matrix Bar Grid"></div>
+
+          <div class="canvas-hint">Click any cell to select (Row, Col) · Height = |Value| · Flat cells = 0</div>
+        </div>
+
+        <div id="status-bar" class="status-bar" role="status" aria-live="polite" data-type="info">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-text">Ready! Click any cell in 3D or use the controls to edit, transpose, or add sparse matrices.</span>
+        </div>
+      </div>
+
+      <!-- Controls Panel -->
+      <aside class="glass-card controls-panel" aria-label="Sparse Matrix Controls">
+        <h2 class="panel-heading">
+          <span>Controls</span>
+          <button id="btn-run-demo" class="btn btn-sm btn-purple" type="button">▶ Run Demo</button>
+        </h2>
+
+        <!-- Set Cell -->
+        <div class="control-group">
+          <label class="control-label" for="sm-row">Set Cell Value (0 clears bar)</label>
+          <div class="input-row">
+            <input id="sm-row" class="text-input" type="number" min="0" value="0" placeholder="Row" aria-label="Row index" />
+            <input id="sm-col" class="text-input" type="number" min="0" value="0" placeholder="Col" aria-label="Column index" />
+            <input id="sm-val" class="text-input" type="number" min="-99" max="99" value="25" placeholder="Val" aria-label="Cell value" />
+          </div>
+          <button id="btn-set-cell" class="btn btn-primary btn-full" type="button">Set Cell [Row, Col]</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Random Generator -->
+        <div class="control-group">
+          <label class="control-label" for="sm-size">Generate Random Sparse Matrix</label>
+          <div class="input-row">
+            <select id="sm-size" class="select-input" aria-label="Matrix dimensions">
+              <option value="4">4 × 4 (16 cells)</option>
+              <option value="5" selected>5 × 5 (25 cells)</option>
+              <option value="6">6 × 6 (36 cells)</option>
+              <option value="8">8 × 8 (64 cells)</option>
+            </select>
+            <button id="btn-random" class="btn btn-cyan" type="button">🎲 Generate</button>
+          </div>
+          <div class="speed-row">
+            <label class="control-label" for="sm-density">Non-Zero Density</label>
+            <span id="sm-density-val" class="mono-badge">20%</span>
+          </div>
+          <input id="sm-density" class="range-slider" type="range" min="10" max="50" step="5" value="20" />
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Sparse Operations -->
+        <div class="control-group">
+          <span class="control-label">Matrix Operations</span>
+          <button id="btn-to-triplet" class="btn btn-cyan btn-full" type="button">📋 Convert to Triplet Form</button>
+          <div class="btn-grid">
+            <button id="btn-transpose" class="btn btn-orange" type="button">⇄ Transpose</button>
+            <button id="btn-add" class="btn btn-purple" type="button">⊕ Add Matrix B</button>
+          </div>
+          <button id="btn-clear" class="btn btn-danger btn-full" type="button">Clear (All Zeros)</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Animation Speed -->
+        <div class="control-group">
+          <div class="speed-row">
+            <label class="control-label" for="sm-speed">Animation Speed</label>
+            <span id="sm-speed-val" class="mono-badge">1.0×</span>
+          </div>
+          <input id="sm-speed" class="range-slider" type="range" min="0.25" max="2.5" step="0.25" value="1" />
+        </div>
+
+        <div class="legend-row">
+          <span class="legend-item"><span class="legend-swatch" style="background: #334155;"></span>Zero (Flat)</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: #06b6d4;"></span>Positive</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: #f97316;"></span>Negative / Matrix B</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: #a855f7;"></span>Summed</span>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Live Side Data: Triplet/CSR Table & Memory Savings -->
+    <section class="analysis-grid" aria-label="Triplet Representation and Memory Savings">
+      <!-- Triplet & CSR Table -->
+      <div class="glass-card panel-card" data-tabs>
+        <div class="tabs-header" style="margin: -1.25rem -1.35rem 0.25rem; border-radius: 0;">
+          <div class="tablist" role="tablist" aria-label="Sparse storage views">
+            <button class="tab-btn" role="tab" id="tab-triplet-view" aria-selected="true" aria-controls="panel-triplet-view">Triplet Table</button>
+            <button class="tab-btn" role="tab" id="tab-csr-view" aria-selected="false" aria-controls="panel-csr-view" tabindex="-1">CSR Arrays</button>
+          </div>
+          <span id="triplet-count-badge" class="mono-badge">0 entries</span>
+        </div>
+
+        <div id="panel-triplet-view" role="tabpanel" aria-labelledby="tab-triplet-view">
+          <div class="table-wrap" style="max-height: 280px; overflow-y: auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Index</th>
+                  <th>Row</th>
+                  <th>Col</th>
+                  <th>Value</th>
+                </tr>
+              </thead>
+              <tbody id="triplet-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="panel-csr-view" role="tabpanel" aria-labelledby="tab-csr-view" hidden>
+          <p style="margin: 0 0 0.75rem; font-size: 0.9rem; color: var(--text-muted);">
+            Compressed Sparse Row eliminates repeated row indices using 3 compact 1D arrays:
+          </p>
+          <div class="control-group">
+            <span class="control-label">values[] (Non-zero values)</span>
+            <div id="csr-values" class="chip-list"></div>
+          </div>
+          <div class="control-group" style="margin-top: 0.65rem;">
+            <span class="control-label">col_idx[] (Column of each value)</span>
+            <div id="csr-cols" class="chip-list"></div>
+          </div>
+          <div class="control-group" style="margin-top: 0.65rem;">
+            <span class="control-label">row_ptr[] (Start offset per row)</span>
+            <div id="csr-rowptr" class="chip-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Memory Comparison Card -->
+      <div class="glass-card panel-card">
+        <div class="panel-heading">
+          <span>Memory Comparison (32-bit int = 4 bytes)</span>
+          <span id="mem-verdict-badge" class="mono-badge good">Saving Memory</span>
+        </div>
+
+        <div class="mem-stats-grid">
+          <div class="stat-tile">
+            <div class="stat-tile-label">Full Matrix</div>
+            <div id="stat-full-bytes" class="stat-tile-value">100 B</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-label">Sparse Triplet</div>
+            <div id="stat-sparse-bytes" class="stat-tile-value">72 B</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-label">Memory Saved</div>
+            <div id="stat-saved-pct" class="stat-tile-value" style="color: var(--accent-green);">28%</div>
+          </div>
+        </div>
+
+        <div class="mem-bars">
+          <div class="mem-bar-row">
+            <div class="speed-row">
+              <span>Full 2D Array: <code id="formula-full">5 × 5 × 4 B</code></span>
+              <strong id="bar-full-label">100%</strong>
+            </div>
+            <div class="mem-bar-track"><div id="bar-full" class="mem-bar-fill full" style="width: 100%;"></div></div>
+          </div>
+
+          <div class="mem-bar-row">
+            <div class="speed-row">
+              <span>Triplet Table: <code id="formula-sparse">(nnz + 1) × 3 × 4 B</code></span>
+              <strong id="bar-sparse-label">72%</strong>
+            </div>
+            <div class="mem-bar-track"><div id="bar-sparse" class="mem-bar-fill sparse" style="width: 72%;"></div></div>
+          </div>
+        </div>
+
+        <p id="mem-explanation" style="margin: 0; font-size: 0.9rem; color: var(--text-muted);">
+          Header row stores <code>(rows, cols, nnz)</code> plus 3 integers per non-zero cell.
+        </p>
+      </div>
+
+      <!-- Pseudocode -->
+      <div class="glass-card panel-card">
+        <div class="panel-heading">
+          <span id="pseudo-title">Pseudocode — Convert to Triplet Form</span>
+          <span class="tag">Live Line Highlight</span>
+        </div>
+        <div id="pseudo-box" class="pseudocode-box"></div>
+      </div>
+
+      <!-- Operation Log -->
+      <div class="glass-card panel-card">
+        <div class="panel-heading">
+          <span>Operation Log</span>
+          <button id="btn-clear-log" class="btn btn-sm" type="button">Clear</button>
+        </div>
+        <ul id="op-log" class="op-log">
+          <li class="op-log-item log-empty">Operations will appear here.</li>
+        </ul>
+      </div>
+
+      <!-- Complexity Table -->
+      <div class="glass-card panel-card" style="grid-column: 1 / -1;">
+        <h2 class="panel-heading">Time &amp; Space Complexity (R × C matrix with k non-zero elements)</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Operation</th>
+                <th>Dense 2D Matrix</th>
+                <th>Sparse Triplet (k = NNZ)</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Storage Space</td>
+                <td><span class="mono-badge warn">O(R × C)</span></td>
+                <td><span class="mono-badge good">O(k)</span></td>
+                <td>Massive savings when <code>k ≪ R × C</code></td>
+              </tr>
+              <tr>
+                <td>Convert Dense → Triplet</td>
+                <td>—</td>
+                <td><span class="mono-badge">O(R × C)</span></td>
+                <td>Single scan over full matrix to collect non-zeros</td>
+              </tr>
+              <tr>
+                <td>Fast Transpose</td>
+                <td><span class="mono-badge warn">O(R × C)</span></td>
+                <td><span class="mono-badge good">O(C + k)</span></td>
+                <td>Counting sort by column places entries directly</td>
+              </tr>
+              <tr>
+                <td>Sparse Addition (A + B)</td>
+                <td><span class="mono-badge warn">O(R × C)</span></td>
+                <td><span class="mono-badge good">O(k₁ + k₂)</span></td>
+                <td>Two-pointer merge of sorted triplet arrays</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Reference Code (Python / C) -->
+    <section class="glass-card tabs-card reveal" data-tabs aria-label="Implementation Code">
+      <div class="tabs-header">
+        <div class="tablist" role="tablist">
+          <button class="tab-btn" role="tab" id="code-py-tab" aria-selected="true" aria-controls="code-py-panel">Python</button>
+          <button class="tab-btn" role="tab" id="code-c-tab" aria-selected="false" aria-controls="code-c-panel" tabindex="-1">C</button>
+        </div>
+        <span class="tag">Reference Implementation</span>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="code-py-panel" aria-labelledby="code-py-tab">
+        <div class="code-block-wrap">
+          <div class="code-block-header">
+            <span>sparse_matrix.py</span>
+            <button class="btn btn-sm" type="button" data-copy-target="sm-py-src">Copy</button>
+          </div>
+          <pre class="code-pre"><code id="sm-py-src">def to_triplet(matrix):
+    triplets = []
+    for r, row in enumerate(matrix):
+        for c, val in enumerate(row):
+            if val != 0:
+                triplets.append((r, c, val))
+    return triplets
+
+def transpose_triplet(triplets):
+    # Swap row and col, then sort by new (row, col)
+    return sorted((c, r, val) for r, c, val in triplets)
+
+def add_sparse(A, B):
+    i = j = 0
+    result = []
+    while i &lt; len(A) and j &lt; len(B):
+        r1, c1, v1 = A[i]
+        r2, c2, v2 = B[j]
+        if (r1, c1) == (r2, c2):
+            if v1 + v2 != 0:
+                result.append((r1, c1, v1 + v2))
+            i += 1; j += 1
+        elif (r1, c1) &lt; (r2, c2):
+            result.append(A[i]); i += 1
+        else:
+            result.append(B[j]); j += 1
+    return result + A[i:] + B[j:]</code></pre>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="code-c-panel" aria-labelledby="code-c-tab" hidden>
+        <div class="code-block-wrap">
+          <div class="code-block-header">
+            <span>sparse_matrix.c</span>
+            <button class="btn btn-sm" type="button" data-copy-target="sm-c-src">Copy</button>
+          </div>
+          <pre class="code-pre"><code id="sm-c-src">#include &lt;stdio.h&gt;
+
+typedef struct {
+    int row;
+    int col;
+    int val;
+} Triplet;
+
+int toTriplet(int rows, int cols, int mat[rows][cols], Triplet out[]) {
+    int k = 0;
+    for (int r = 0; r &lt; rows; r++) {
+        for (int c = 0; c &lt; cols; c++) {
+            if (mat[r][c] != 0) {
+                out[k++] = (Triplet){ r, c, mat[r][c] };
+            }
+        }
+    }
+    return k; /* number of non-zero elements */
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Key Points to Remember -->
+    <section class="keypoints-card reveal" aria-labelledby="keypoints-heading">
+      <h2 id="keypoints-heading">💡 Key Points to Remember</h2>
+      <ul class="keypoints-grid">
+        <li>
+          <span class="keypoint-bullet">1</span>
+          <span><strong>Not Every Matrix Should Be Sparse:</strong> Triplet form only saves RAM when fewer than ~30% of cells are non-zero — watch the Memory Saved % bar turn negative at high density!</span>
+        </li>
+        <li>
+          <span class="keypoint-bullet">2</span>
+          <span><strong>Transpose Reflects Across the Diagonal:</strong> Every non-zero tuple <code>(r, c, v)</code> moves to <code>(c, r, v)</code> in O(C + k) time.</span>
+        </li>
+        <li>
+          <span class="keypoint-bullet">3</span>
+          <span><strong>Addition Merges Sorted Triplets:</strong> Two sorted triplet tables merge in linear <code>O(k₁ + k₂)</code> time — just like the merge step of Merge Sort.</span>
+        </li>
+        <li>
+          <span class="keypoint-bullet">4</span>
+          <span><strong>CSR Powers Real AI &amp; Science:</strong> Libraries like SciPy and PyTorch use CSR (values, col_idx, row_ptr) to eliminate redundant row numbers.</span>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong>DS Visualizer 3D</strong> — Module 02: Sparse Matrix</span>
+      <span><a href="./index.html">← Back to All Topics</a></span>
+    </div>
+  </footer>
+
+  <script type="module" src="./js/sparse-matrix.js"></script>
+</body>
+</html>

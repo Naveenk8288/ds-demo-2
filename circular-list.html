@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Circular Linked List 3D — DS Visualizer 3D</title>
+
+  <link rel="preload" as="image" href="./assets/night-lake-bg.jpg" />
+  <link rel="preload" as="image" href="./assets/boat.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/style.css" />
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Sticky Navbar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">◈</span>
+        <span>DS Visualizer <span class="brand-accent">3D</span></span>
+      </a>
+      <nav aria-label="Primary Navigation">
+        <ul id="nav-links" class="nav-links">
+          <li><a href="./index.html">Home</a></li>
+          <li><a href="./circular-list.html" class="active" aria-current="page">Circular List</a></li>
+          <li><a href="./sparse-matrix.html">Sparse Matrix</a></li>
+          <li><a href="./binary-tree.html">Binary Tree</a></li>
+          <li><a href="./bst.html">BST</a></li>
+          <li><a href="./avl.html">AVL</a></li>
+          <li><a href="./traversals.html">Traversals</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch theme">☀️</button>
+        <button id="nav-toggle" class="icon-btn nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav-links">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Topic Page Header over Unified Animated Night-Lake Background -->
+  <section class="page-header">
+    <div class="page-header-overlay" aria-hidden="true"></div>
+    <div class="container page-header-content">
+      <div>
+        <div class="page-kicker">Module 01 · Linear Ring Structure</div>
+        <h1 class="page-title">Circular Linked List</h1>
+        <p class="page-subtitle">
+          A linked list where the last node points directly back to the first node — forming a seamless loop with no NULL terminator.
+        </p>
+      </div>
+      <a href="./sparse-matrix.html" class="btn btn-ghost">Next: Sparse Matrix →</a>
+    </div>
+  </section>
+
+  <main class="container topic-main">
+    <!-- 1. Introduction Tabbed Card -->
+    <section class="glass-card tabs-card reveal" data-tabs aria-label="Circular Linked List Introduction">
+      <div class="tabs-header">
+        <div class="tablist" role="tablist" aria-label="Introduction sections">
+          <button class="tab-btn" role="tab" id="tab-overview" aria-selected="true" aria-controls="panel-overview">Overview</button>
+          <button class="tab-btn" role="tab" id="tab-types" aria-selected="false" aria-controls="panel-types" tabindex="-1">Types</button>
+          <button class="tab-btn" role="tab" id="tab-example" aria-selected="false" aria-controls="panel-example" tabindex="-1">Real-Life Examples</button>
+          <button class="tab-btn" role="tab" id="tab-code" aria-selected="false" aria-controls="panel-code" tabindex="-1">Node Structure</button>
+        </div>
+        <span class="tag">No NULL Pointer · Ring Topology</span>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
+        <div class="intro-grid">
+          <div class="intro-box">
+            <h3>What is a Circular Linked List?</h3>
+            <p>
+              In a <strong>Circular Linked List</strong>, every node holds data and a pointer to the next node,
+              and the final node (<code>TAIL</code>) links back to <code>HEAD</code> instead of <code>NULL</code>.
+            </p>
+            <p>
+              Because there is no dead end, you can start at <em>any</em> node and visit every element in the list by following pointers around the ring.
+            </p>
+          </div>
+          <div class="intro-box">
+            <h3>Key Properties</h3>
+            <ul>
+              <li><strong>Zero NULL pointers:</strong> <code>tail.next === head</code> (and in doubly mode, <code>head.prev === tail</code>).</li>
+              <li><strong>O(1) Tail &amp; Head Access:</strong> Keeping a <code>tail</code> pointer gives instant access to both ends.</li>
+              <li><strong>Loop Guard Required:</strong> Traversal must stop when returning to <code>head</code> to avoid infinite loops.</li>
+              <li><strong>Dynamic Size:</strong> Grows and shrinks without shifting contiguous memory blocks.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-types" aria-labelledby="tab-types" hidden>
+        <div class="types-grid">
+          <div class="type-pill-card">
+            <h4>Circular Singly Linked List (CSLL)</h4>
+            <p>
+              Each node contains two fields: <code>[ data | next ]</code>. Links move in one direction around the ring, with <code>tail.next</code> pointing back to <code>head</code>. Lower memory overhead per node.
+            </p>
+          </div>
+          <div class="type-pill-card">
+            <h4>Circular Doubly Linked List (CDLL)</h4>
+            <p>
+              Each node contains three fields: <code>[ prev | data | next ]</code>. Supports bidirectional traversal (clockwise and counter-clockwise) and O(1) deletion from both ends without scanning for the predecessor.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-example" aria-labelledby="tab-example" hidden>
+        <div class="types-grid">
+          <div class="type-pill-card">
+            <h4>⚙️ Round-Robin CPU Scheduling</h4>
+            <p>Operating systems cycle through ready processes in a circular queue, granting each process a fixed time quantum before rotating to the next.</p>
+          </div>
+          <div class="type-pill-card">
+            <h4>🎮 Multiplayer Turn Order</h4>
+            <p>Board and turn-based video games cycle seamlessly from Player 1 → Player 2 → … → Player N → back to Player 1.</p>
+          </div>
+          <div class="type-pill-card">
+            <h4>🎵 Music Playlist on Repeat</h4>
+            <p>A Circular Doubly Linked List powers "Next Track", "Previous Track", and infinite repeat playback across songs.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-code" aria-labelledby="tab-code" hidden>
+        <div class="code-block-wrap">
+          <div class="code-block-header">
+            <span>Node Definition (Singly &amp; Doubly)</span>
+            <button class="btn btn-sm" type="button" data-copy-target="intro-cll-code">Copy</button>
+          </div>
+          <pre class="code-pre"><code id="intro-cll-code">class Node:
+    def __init__(self, data):
+        self.data = data
+        self.next = None   # points to next node (tail.next == head)
+        self.prev = None   # used in Circular Doubly Linked List</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 & 3. 3D Visualization + Controls Workspace -->
+    <section class="workspace-grid" aria-label="Interactive 3D Circular Linked List Workspace">
+      <div class="stage-column">
+        <div id="cll-stage" class="canvas-stage">
+          <div class="canvas-hud" aria-live="polite">
+            <span class="hud-pill">Mode: <strong id="hud-mode">Singly</strong></span>
+            <span class="hud-pill">Nodes: <strong id="hud-count">0</strong> / 20</span>
+            <span class="hud-pill">HEAD: <strong id="hud-head">—</strong></span>
+            <span class="hud-pill">TAIL: <strong id="hud-tail">—</strong></span>
+          </div>
+
+          <div class="canvas-toolbar">
+            <button id="btn-reset-view" class="btn btn-sm btn-ghost" type="button">⟲ Reset View</button>
+            <button id="btn-auto-rotate" class="btn btn-sm btn-ghost" type="button" aria-pressed="false">⟳ Auto-Rotate</button>
+            <button class="btn btn-sm btn-ghost" type="button" data-expand-stage="cll-stage" aria-pressed="false">⛶ Focus</button>
+          </div>
+
+          <div id="cll-canvas" class="three-mount" aria-label="3D Circular Linked List Canvas"></div>
+
+          <div class="canvas-hint">Drag: Orbit · Scroll: Zoom · Right-Drag: Pan · Orange link = Wrap-around</div>
+        </div>
+
+        <div id="status-bar" class="status-bar" role="status" aria-live="polite" data-type="info">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-text">Ready! Insert values, switch between Singly and Doubly, or click Run Demo.</span>
+        </div>
+      </div>
+
+      <!-- Controls Card -->
+      <aside class="glass-card controls-panel" aria-label="Circular Linked List Controls">
+        <h2 class="panel-heading">
+          <span>Controls</span>
+          <button id="btn-run-demo" class="btn btn-sm btn-purple" type="button">▶ Run Demo</button>
+        </h2>
+
+        <!-- Singly vs Doubly Toggle -->
+        <div class="control-group">
+          <span class="control-label">List Variant</span>
+          <div class="segmented" role="group" aria-label="Circular list variant">
+            <button id="mode-singly" type="button" class="active" aria-pressed="true">Circular Singly</button>
+            <button id="mode-doubly" type="button" aria-pressed="false">Circular Doubly</button>
+          </div>
+        </div>
+
+        <!-- Value & Position Inputs -->
+        <div class="control-group">
+          <label class="control-label" for="cll-value">Value &amp; Position (0-based)</label>
+          <div class="input-row">
+            <input id="cll-value" class="text-input" type="number" placeholder="Value (e.g. 42)" aria-label="Node value" />
+            <input id="cll-pos" class="text-input" type="number" min="0" placeholder="Pos (0..n)" aria-label="Insert position" style="max-width: 112px;" />
+          </div>
+        </div>
+
+        <!-- Insert Buttons -->
+        <div class="control-group">
+          <span class="control-label">Insert Operations</span>
+          <div class="btn-grid">
+            <button id="btn-insert-head" class="btn btn-primary" type="button">+ Insert Head</button>
+            <button id="btn-insert-tail" class="btn btn-cyan" type="button">+ Insert Tail</button>
+          </div>
+          <button id="btn-insert-pos" class="btn btn-full" type="button">+ Insert at Position</button>
+        </div>
+
+        <!-- Delete Buttons -->
+        <div class="control-group">
+          <span class="control-label">Delete Operations</span>
+          <div class="btn-grid">
+            <button id="btn-delete-head" class="btn btn-danger" type="button">− Delete Head</button>
+            <button id="btn-delete-tail" class="btn btn-danger" type="button">− Delete Tail</button>
+          </div>
+          <button id="btn-delete-val" class="btn btn-danger btn-full" type="button">− Delete by Value</button>
+        </div>
+
+        <!-- Search & Traverse -->
+        <div class="control-group">
+          <span class="control-label">Inspect &amp; Animate</span>
+          <div class="btn-grid">
+            <button id="btn-search" class="btn btn-orange" type="button">🔍 Search</button>
+            <button id="btn-traverse" class="btn btn-cyan" type="button">↻ Traverse Ring</button>
+          </div>
+          <div class="btn-grid">
+            <button id="btn-sample" class="btn" type="button">Sample Ring</button>
+            <button id="btn-clear" class="btn" type="button">Clear List</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Animation Speed -->
+        <div class="control-group">
+          <div class="speed-row">
+            <label class="control-label" for="cll-speed">Animation Speed</label>
+            <span id="cll-speed-val" class="mono-badge">1.0×</span>
+          </div>
+          <input id="cll-speed" class="range-slider" type="range" min="0.25" max="2.5" step="0.25" value="1" />
+        </div>
+
+        <!-- Legend -->
+        <div class="legend-row" aria-label="Color Legend">
+          <span class="legend-item"><span class="legend-swatch" style="background: #3b82f6;"></span>Node</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: #06b6d4;"></span>Next Link</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: #f97316;"></span>Wrap Link</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: #a855f7;"></span>Prev Link</span>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 4. Pseudocode, Operation Log & Complexity -->
+    <section class="analysis-grid" aria-label="Algorithm Analysis">
+      <div class="glass-card panel-card">
+        <div class="panel-heading">
+          <span id="pseudo-title">Pseudocode — Circular Traverse</span>
+          <span class="tag">Live Line Highlight</span>
+        </div>
+        <div id="pseudo-box" class="pseudocode-box" aria-label="Executing pseudocode"></div>
+      </div>
+
+      <div class="glass-card panel-card">
+        <div class="panel-heading">
+          <span>Operation Log</span>
+          <button id="btn-clear-log" class="btn btn-sm" type="button">Clear</button>
+        </div>
+        <ul id="op-log" class="op-log" aria-label="Operation history">
+          <li class="op-log-item log-empty">Operations will appear here.</li>
+        </ul>
+      </div>
+
+      <div class="glass-card panel-card" style="grid-column: 1 / -1;">
+        <h2 class="panel-heading">Time &amp; Space Complexity (with Tail Pointer)</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Operation</th>
+                <th>Circular Singly</th>
+                <th>Circular Doubly</th>
+                <th>Space</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Insert at Head / Tail</td>
+                <td><span class="mono-badge good">O(1)</span></td>
+                <td><span class="mono-badge good">O(1)</span></td>
+                <td><span class="mono-badge">O(1)</span></td>
+                <td>Direct update via <code>tail</code> and <code>tail.next</code></td>
+              </tr>
+              <tr>
+                <td>Insert at Position k</td>
+                <td><span class="mono-badge warn">O(k)</span></td>
+                <td><span class="mono-badge warn">O(min(k, n−k))</span></td>
+                <td><span class="mono-badge">O(1)</span></td>
+                <td>Walk to predecessor node</td>
+              </tr>
+              <tr>
+                <td>Delete at Head</td>
+                <td><span class="mono-badge good">O(1)</span></td>
+                <td><span class="mono-badge good">O(1)</span></td>
+                <td><span class="mono-badge">O(1)</span></td>
+                <td>Rewire <code>tail.next = head.next</code></td>
+              </tr>
+              <tr>
+                <td>Delete at Tail</td>
+                <td><span class="mono-badge warn">O(n)</span></td>
+                <td><span class="mono-badge good">O(1)</span></td>
+                <td><span class="mono-badge">O(1)</span></td>
+                <td>Singly must find node before tail; Doubly uses <code>tail.prev</code></td>
+              </tr>
+              <tr>
+                <td>Search / Traverse</td>
+                <td><span class="mono-badge warn">O(n)</span></td>
+                <td><span class="mono-badge warn">O(n)</span></td>
+                <td><span class="mono-badge">O(1)</span></td>
+                <td>Stops once pointer wraps back to <code>head</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Reference Code (Python / C) -->
+    <section class="glass-card tabs-card reveal" data-tabs aria-label="Implementation Code">
+      <div class="tabs-header">
+        <div class="tablist" role="tablist" aria-label="Code language">
+          <button class="tab-btn" role="tab" id="code-py-tab" aria-selected="true" aria-controls="code-py-panel">Python</button>
+          <button class="tab-btn" role="tab" id="code-c-tab" aria-selected="false" aria-controls="code-c-panel" tabindex="-1">C</button>
+        </div>
+        <span class="tag">Reference Implementation</span>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="code-py-panel" aria-labelledby="code-py-tab">
+        <div class="code-block-wrap">
+          <div class="code-block-header">
+            <span>circular_linked_list.py</span>
+            <button class="btn btn-sm" type="button" data-copy-target="cll-py-src">Copy</button>
+          </div>
+          <pre class="code-pre"><code id="cll-py-src">class Node:
+    def __init__(self, data):
+        self.data = data
+        self.next = None
+
+class CircularLinkedList:
+    def __init__(self):
+        self.head = None
+        self.tail = None
+
+    def insert_tail(self, data):
+        node = Node(data)
+        if not self.head:
+            self.head = self.tail = node
+            node.next = node          # self-loop (no NULL)
+        else:
+            self.tail.next = node
+            node.next = self.head     # wrap back to head
+            self.tail = node
+
+    def traverse(self):
+        if not self.head:
+            return []
+        result, curr = [], self.head
+        while True:
+            result.append(curr.data)
+            curr = curr.next
+            if curr == self.head:     # loop termination guard
+                break
+        return result</code></pre>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="code-c-panel" aria-labelledby="code-c-tab" hidden>
+        <div class="code-block-wrap">
+          <div class="code-block-header">
+            <span>circular_linked_list.c</span>
+            <button class="btn btn-sm" type="button" data-copy-target="cll-c-src">Copy</button>
+          </div>
+          <pre class="code-pre"><code id="cll-c-src">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+typedef struct Node {
+    int data;
+    struct Node *next;
+} Node;
+
+void insertTail(Node **head, Node **tail, int data) {
+    Node *n = (Node *)malloc(sizeof(Node));
+    n-&gt;data = data;
+    if (*head == NULL) {
+        *head = *tail = n;
+        n-&gt;next = n;          /* points to itself */
+    } else {
+        (*tail)-&gt;next = n;
+        n-&gt;next = *head;      /* wrap around to head */
+        *tail = n;
+    }
+}
+
+void traverse(Node *head) {
+    if (!head) return;
+    Node *curr = head;
+    do {
+        printf("%d -&gt; ", curr-&gt;data);
+        curr = curr-&gt;next;
+    } while (curr != head);
+    printf("(back to HEAD)\n");
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Key Points to Remember -->
+    <section class="keypoints-card reveal" aria-labelledby="keypoints-heading">
+      <h2 id="keypoints-heading">💡 Key Points to Remember</h2>
+      <ul class="keypoints-grid">
+        <li>
+          <span class="keypoint-bullet">1</span>
+          <span><strong>No NULL Termination:</strong> Every node's <code>next</code> pointer always points to a valid node — even in a 1-node list where <code>head.next == head</code>.</span>
+        </li>
+        <li>
+          <span class="keypoint-bullet">2</span>
+          <span><strong>Use a do-while Pattern:</strong> Start at <code>head</code>, process, move to <code>curr.next</code>, and stop when <code>curr == head</code> again.</span>
+        </li>
+        <li>
+          <span class="keypoint-bullet">3</span>
+          <span><strong>Doubly Saves Tail Deletion:</strong> Deleting at tail drops from <code>O(n)</code> in Circular Singly to <code>O(1)</code> in Circular Doubly via <code>tail.prev</code>.</span>
+        </li>
+        <li>
+          <span class="keypoint-bullet">4</span>
+          <span><strong>Ideal for Cyclic Systems:</strong> CPU round-robin schedulers, multiplayer turn managers, and repeat playlists all map directly to circular rings.</span>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong>DS Visualizer 3D</strong> — Module 01: Circular Linked List</span>
+      <span><a href="./index.html">← Back to All Topics</a></span>
+    </div>
+  </footer>
+
+  <script type="module" src="./js/circular-list.js"></script>
+</body>
+</html>

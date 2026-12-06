@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tree Traversals 3D — DS Visualizer 3D</title>
+
+  <link rel="preload" as="image" href="./assets/night-lake-bg.jpg" />
+  <link rel="preload" as="image" href="./assets/boat.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/style.css" />
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">◈</span>
+        <span>DS Visualizer <span class="brand-accent">3D</span></span>
+      </a>
+      <nav aria-label="Primary Navigation">
+        <ul id="nav-links" class="nav-links">
+          <li><a href="./index.html">Home</a></li>
+          <li><a href="./circular-list.html">Circular List</a></li>
+          <li><a href="./sparse-matrix.html">Sparse Matrix</a></li>
+          <li><a href="./binary-tree.html">Binary Tree</a></li>
+          <li><a href="./bst.html">BST</a></li>
+          <li><a href="./avl.html">AVL</a></li>
+          <li><a href="./traversals.html" class="active" aria-current="page">Traversals</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch theme">☀️</button>
+        <button id="nav-toggle" class="icon-btn nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav-links">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="page-header">
+    <div class="page-header-overlay" aria-hidden="true"></div>
+    <div class="container page-header-content">
+      <div>
+        <div class="page-kicker">Module 06 · DFS &amp; BFS Algorithms</div>
+        <h1 class="page-title">Tree Traversals</h1>
+        <p class="page-subtitle">
+          Step through Inorder, Preorder, Postorder (Depth-First) and Level-Order (Breadth-First) walks with a live Recursion Call Stack or Queue.
+        </p>
+      </div>
+      <a href="./index.html" class="btn btn-ghost">← All Modules</a>
+    </div>
+  </section>
+
+  <main class="container topic-main">
+    <!-- 1. Introduction Tabbed Card -->
+    <section class="glass-card tabs-card reveal" data-tabs aria-label="Tree Traversals Introduction">
+      <div class="tabs-header">
+        <div class="tablist" role="tablist">
+          <button class="tab-btn" role="tab" id="tab-overview" aria-selected="true" aria-controls="panel-overview">Overview</button>
+          <button class="tab-btn" role="tab" id="tab-types" aria-selected="false" aria-controls="panel-types" tabindex="-1">DFS vs. BFS Types</button>
+          <button class="tab-btn" role="tab" id="tab-example" aria-selected="false" aria-controls="panel-example" tabindex="-1">Applications</button>
+          <button class="tab-btn" role="tab" id="tab-code" aria-selected="false" aria-controls="panel-code" tabindex="-1">Quick Cheat Sheet</button>
+        </div>
+        <span class="tag">Every Node Visited Once · O(n)</span>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
+        <div class="intro-grid">
+          <div class="intro-box">
+            <h3>What is Tree Traversal?</h3>
+            <p>
+              <strong>Tree Traversal</strong> is the systematic process of visiting every node in a tree exactly once.
+              Unlike linear arrays (only forward or backward), trees branch in two dimensions — giving rise to two main exploration strategies:
+            </p>
+            <ul>
+              <li><strong>Depth-First Search (DFS):</strong> Dives as deep as possible along one branch using a <strong>Recursion Call Stack</strong> before backtracking.</li>
+              <li><strong>Breadth-First Search (BFS):</strong> Visits every node level by level from top to bottom using a <strong>FIFO Queue</strong>.</li>
+            </ul>
+          </div>
+          <div class="intro-box">
+            <h3>The Easy Memory Trick (Root Position)</h3>
+            <ul>
+              <li><strong>Preorder (N → L → R):</strong> Visit Root <em>before</em> ("pre") its children.</li>
+              <li><strong>Inorder (L → N → R):</strong> Visit Root <em>in between</em> ("in") Left and Right.</li>
+              <li><strong>Postorder (L → R → N):</strong> Visit Root <em>after</em> ("post") both children.</li>
+              <li><strong>Level-Order (BFS):</strong> Sweep Level 1, Level 2, Level 3 left-to-right.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-types" aria-labelledby="tab-types" hidden>
+        <div class="types-grid">
+          <div class="type-pill-card">
+            <h4>Inorder (L · N · R) — DFS</h4>
+            <p>Recurse left, emit current node, recurse right. Uses call stack space <code>O(h)</code>.</p>
+          </div>
+          <div class="type-pill-card">
+            <h4>Preorder (N · L · R) — DFS</h4>
+            <p>Emit current node first, then explore left and right subtrees. Mirrors top-down tree construction.</p>
+          </div>
+          <div class="type-pill-card">
+            <h4>Postorder (L · R · N) — DFS</h4>
+            <p>Explore both children completely before processing parent. Mirrors bottom-up cleanup and aggregation.</p>
+          </div>
+          <div class="type-pill-card">
+            <h4>Level-Order — BFS</h4>
+            <p>Dequeues front node, emits it, and enqueues its left and right children. Uses queue space <code>O(w)</code> (max width).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-example" aria-labelledby="tab-example" hidden>
+        <div class="types-grid">
+          <div class="type-pill-card">
+            <h4>🔢 Inorder → Sorted BST Output</h4>
+            <p>Produces all keys of a Binary Search Tree in non-decreasing sorted order (and infix math expressions).</p>
+          </div>
+          <div class="type-pill-card">
+            <h4>📋 Preorder → Copy / Serialize Tree</h4>
+            <p>Creates an exact duplicate of a tree or outputs prefix (Polish) notation expressions.</p>
+          </div>
+          <div class="type-pill-card">
+            <h4>🗑️ Postorder → Delete Tree / Eval</h4>
+            <p>Frees child memory safely before freeing the parent, computes directory sizes, and evaluates postfix expressions.</p>
+          </div>
+          <div class="type-pill-card">
+            <h4>🧭 Level-Order → Shortest Path</h4>
+            <p>Finds minimum depth / shortest path in unweighted graphs and serializes trees layer by layer.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-code" aria-labelledby="tab-code" hidden>
+        <div class="code-block-wrap">
+          <div class="code-block-header">
+            <span>All 3 DFS Orders in 3 Lines Each</span>
+            <button class="btn btn-sm" type="button" data-copy-target="intro-trav-code">Copy</button>
+          </div>
+          <pre class="code-pre"><code id="intro-trav-code">def inorder(n):   return inorder(n.left) + [n.val] + inorder(n.right) if n else []
+def preorder(n):  return [n.val] + preorder(n.left) + preorder(n.right) if n else []
+def postorder(n): return postorder(n.left) + postorder(n.right) + [n.val] if n else []</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 & 3. 3D Workspace + Live Output Sequence & Pseudocode Sidebar -->
+    <section class="workspace-grid workspace-traversals" aria-label="Interactive 3D Tree Traversals Workspace">
+      <div class="stage-column">
+        <div id="trav-stage" class="canvas-stage">
+          <div class="canvas-hud" aria-live="polite">
+            <span class="hud-pill">Traversal: <strong id="hud-mode">Inorder (L-N-R)</strong></span>
+            <span class="hud-pill">Step: <strong id="hud-step">0 / 0</strong></span>
+            <span class="hud-pill">Visited: <strong id="hud-visited">0</strong> / <strong id="hud-total">0</strong></span>
+          </div>
+
+          <div class="canvas-toolbar">
+            <button id="btn-reset-view" class="btn btn-sm btn-ghost" type="button">⟲ Reset View</button>
+            <button id="btn-auto-rotate" class="btn btn-sm btn-ghost" type="button" aria-pressed="false">⟳ Auto-Rotate</button>
+            <button class="btn btn-sm btn-ghost" type="button" data-expand-stage="trav-stage" aria-pressed="false">⛶ Focus</button>
+          </div>
+
+          <div id="trav-canvas" class="three-mount" aria-label="3D Tree Traversals Canvas"></div>
+
+          <div class="canvas-hint">Glowing pointer visits each node · Green badges (#1, #2…) mark visit order</div>
+        </div>
+
+        <div id="status-bar" class="status-bar" role="status" aria-live="polite" data-type="info">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-text">Choose Inorder, Preorder, Postorder, or Level-Order and press Play or Step!</span>
+        </div>
+      </div>
+
+      <!-- Right Sidebar: Live Output Sequence (+ Stack/Queue) & Synchronized Pseudocode -->
+      <aside class="trav-live-sidebar" aria-label="Live Output Sequence and Pseudocode">
+        <!-- Live Output + Stack/Queue -->
+        <div class="glass-card panel-card">
+          <div class="panel-heading">
+            <span>Live Output Sequence</span>
+            <span id="output-count-badge" class="mono-badge">0 visited</span>
+          </div>
+          <div id="output-sequence" class="chip-list" aria-live="polite">
+            <span style="color: var(--text-muted); font-size: 0.9rem;">Press Play or Step to build the traversal output sequence.</span>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="panel-heading">
+            <span id="struct-title">Recursion Call Stack (Top ↑)</span>
+            <span id="struct-badge" class="tag">DFS Stack</span>
+          </div>
+          <div id="struct-view" class="stack-list" aria-live="polite">
+            <span style="color: var(--text-muted); font-size: 0.88rem;">Call stack is idle.</span>
+          </div>
+        </div>
+
+        <!-- Synchronized Pseudocode -->
+        <div class="glass-card panel-card">
+          <div class="panel-heading">
+            <span id="pseudo-title">Pseudocode — Inorder Traversal (L-N-R)</span>
+            <span class="tag">Live Line Highlight</span>
+          </div>
+          <div id="pseudo-box" class="pseudocode-box"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Playback & Tree Controls + Compare All 4 + Log + Complexity -->
+    <section class="analysis-grid" aria-label="Playback Controls and Comparison">
+      <!-- Swapped Full-Width Playback & Tree Controls Panel -->
+      <div class="glass-card trav-controls-wide" aria-label="Tree Traversals Controls">
+        <div class="panel-heading">
+          <span>Playback &amp; Tree</span>
+          <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+            <button id="btn-toggle-compare" class="btn btn-sm btn-cyan" type="button" aria-expanded="true">
+              📊 Toggle Compare All 4 Table
+            </button>
+            <button id="btn-run-demo" class="btn btn-sm btn-purple" type="button">▶ Run Demo</button>
+          </div>
+        </div>
+
+        <div class="trav-controls-grid">
+          <!-- Column 1: Traversal Selector -->
+          <div class="control-group">
+            <span class="control-label">Traversal Algorithm</span>
+            <div class="btn-grid" role="group" aria-label="Select traversal algorithm">
+              <button id="trav-inorder" class="btn is-active" type="button" aria-pressed="true">Inorder (LNR)</button>
+              <button id="trav-preorder" class="btn" type="button" aria-pressed="false">Preorder (NLR)</button>
+              <button id="trav-postorder" class="btn" type="button" aria-pressed="false">Postorder (LRN)</button>
+              <button id="trav-levelorder" class="btn" type="button" aria-pressed="false">Level-Order (BFS)</button>
+            </div>
+          </div>
+
+          <!-- Column 2: Playback & Speed -->
+          <div class="control-group">
+            <span class="control-label">Animation Playback</span>
+            <div class="btn-grid">
+              <button id="btn-play" class="btn btn-primary" type="button">▶ Play</button>
+              <button id="btn-pause" class="btn btn-orange" type="button" disabled>⏸ Pause</button>
+            </div>
+            <div class="btn-grid">
+              <button id="btn-step" class="btn btn-cyan" type="button">⏭ Step Forward</button>
+              <button id="btn-reset-walk" class="btn" type="button">⟲ Reset Walk</button>
+            </div>
+            <div class="speed-row" style="margin-top: 0.25rem;">
+              <label class="control-label" for="trav-speed">Animation Speed</label>
+              <span id="trav-speed-val" class="mono-badge">1.0×</span>
+            </div>
+            <input id="trav-speed" class="range-slider" type="range" min="0.25" max="2.5" step="0.25" value="1" />
+          </div>
+
+          <!-- Column 3: Customize Tree -->
+          <div class="control-group">
+            <label class="control-label" for="trav-value">Customize Tree (BST Insert / Delete)</label>
+            <div class="input-row">
+              <input id="trav-value" class="text-input" type="number" placeholder="Value (e.g. 35)" aria-label="Tree node value" />
+              <button id="btn-insert" class="btn btn-primary btn-sm" type="button">+ Add</button>
+              <button id="btn-delete" class="btn btn-danger btn-sm" type="button">− Del</button>
+            </div>
+            <div class="btn-grid-3">
+              <button id="btn-sample" class="btn btn-sm" type="button">Sample (7)</button>
+              <button id="btn-random" class="btn btn-sm" type="button">Random</button>
+              <button id="btn-clear" class="btn btn-sm" type="button">Clear</button>
+            </div>
+            <div class="legend-row" style="margin-top: 0.25rem;">
+              <span class="legend-item"><span class="legend-swatch" style="background: #f97316;"></span>Current Pointer</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: #10b981;"></span>Visited (#1…)</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: #a855f7;"></span>On Stack / Queue</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compare All 4 Traversals Table -->
+      <div id="compare-card" class="glass-card panel-card" style="grid-column: 1 / -1;">
+        <div class="panel-heading">
+          <span>Compare Mode — All 4 Traversals of the Current Tree</span>
+          <span class="tag">Click any row to animate</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Traversal</th>
+                <th>Strategy / Order</th>
+                <th>Output Sequence</th>
+                <th>Primary Use Case</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="compare-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Operation Log -->
+      <div class="glass-card panel-card">
+        <div class="panel-heading">
+          <span>Operation Log</span>
+          <button id="btn-clear-log" class="btn btn-sm" type="button">Clear</button>
+        </div>
+        <ul id="op-log" class="op-log">
+          <li class="op-log-item log-empty">Operations will appear here.</li>
+        </ul>
+      </div>
+
+      <!-- Complexity Table -->
+      <div class="glass-card panel-card">
+        <h2 class="panel-heading">Time &amp; Space Complexity</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Traversal</th>
+                <th>Time</th>
+                <th>Auxiliary Space</th>
+                <th>Data Structure</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Inorder (L-N-R)</td>
+                <td><span class="mono-badge good">O(n)</span></td>
+                <td><span class="mono-badge">O(h)</span></td>
+                <td>Call Stack (DFS)</td>
+              </tr>
+              <tr>
+                <td>Preorder (N-L-R)</td>
+                <td><span class="mono-badge good">O(n)</span></td>
+                <td><span class="mono-badge">O(h)</span></td>
+                <td>Call Stack (DFS)</td>
+              </tr>
+              <tr>
+                <td>Postorder (L-R-N)</td>
+                <td><span class="mono-badge good">O(n)</span></td>
+                <td><span class="mono-badge">O(h)</span></td>
+                <td>Call Stack (DFS)</td>
+              </tr>
+              <tr>
+                <td>Level-Order (BFS)</td>
+                <td><span class="mono-badge good">O(n)</span></td>
+                <td><span class="mono-badge warn">O(w) ≤ O(n)</span></td>
+                <td>FIFO Queue (BFS)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Reference Code (Python / C) -->
+    <section class="glass-card tabs-card reveal" data-tabs aria-label="Implementation Code">
+      <div class="tabs-header">
+        <div class="tablist" role="tablist">
+          <button class="tab-btn" role="tab" id="code-py-tab" aria-selected="true" aria-controls="code-py-panel">Python</button>
+          <button class="tab-btn" role="tab" id="code-c-tab" aria-selected="false" aria-controls="code-c-panel" tabindex="-1">C</button>
+        </div>
+        <span class="tag">Reference Implementation</span>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="code-py-panel" aria-labelledby="code-py-tab">
+        <div class="code-block-wrap">
+          <div class="code-block-header">
+            <span>tree_traversals.py</span>
+            <button class="btn btn-sm" type="button" data-copy-target="trav-py-src">Copy</button>
+          </div>
+          <pre class="code-pre"><code id="trav-py-src">from collections import deque
+
+def inorder(node, out):
+    if not node: return
+    inorder(node.left, out)
+    out.append(node.val)        # Left -&gt; Node -&gt; Right
+    inorder(node.right, out)
+
+def preorder(node, out):
+    if not node: return
+    out.append(node.val)        # Node -&gt; Left -&gt; Right
+    preorder(node.left, out)
+    preorder(node.right, out)
+
+def postorder(node, out):
+    if not node: return
+    postorder(node.left, out)
+    postorder(node.right, out)
+    out.append(node.val)        # Left -&gt; Right -&gt; Node
+
+def level_order(root):
+    if not root: return []
+    out, q = [], deque([root])
+    while q:
+        curr = q.popleft()
+        out.append(curr.val)
+        if curr.left:  q.append(curr.left)
+        if curr.right: q.append(curr.right)
+    return out</code></pre>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="code-c-panel" aria-labelledby="code-c-tab" hidden>
+        <div class="code-block-wrap">
+          <div class="code-block-header">
+            <span>tree_traversals.c</span>
+            <button class="btn btn-sm" type="button" data-copy-target="trav-c-src">Copy</button>
+          </div>
+          <pre class="code-pre"><code id="trav-c-src">#include &lt;stdio.h&gt;
+
+typedef struct Node {
+    int val;
+    struct Node *left, *right;
+} Node;
+
+void inorder(Node *n) {
+    if (!n) return;
+    inorder(n-&gt;left);
+    printf("%d ", n-&gt;val);
+    inorder(n-&gt;right);
+}
+
+void preorder(Node *n) {
+    if (!n) return;
+    printf("%d ", n-&gt;val);
+    preorder(n-&gt;left);
+    preorder(n-&gt;right);
+}
+
+void postorder(Node *n) {
+    if (!n) return;
+    postorder(n-&gt;left);
+    postorder(n-&gt;right);
+    printf("%d ", n-&gt;val);
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Key Points to Remember -->
+    <section class="keypoints-card reveal" aria-labelledby="keypoints-heading">
+      <h2 id="keypoints-heading">💡 Key Points to Remember</h2>
+      <ul class="keypoints-grid">
+        <li>
+          <span class="keypoint-bullet">1</span>
+          <span><strong>All Four Run in O(n) Time:</strong> Every node is visited and emitted exactly once regardless of whether you pick DFS or BFS.</span>
+        </li>
+        <li>
+          <span class="keypoint-bullet">2</span>
+          <span><strong>Space Trade-off (Stack vs. Queue):</strong> DFS uses <code>O(height)</code> stack memory (great for wide balanced trees), while BFS uses <code>O(max width)</code> queue memory (up to <code>n/2</code> on the bottom level!).</span>
+        </li>
+        <li>
+          <span class="keypoint-bullet">3</span>
+          <span><strong>Reconstructing a Unique Tree:</strong> Inorder + Preorder (or Inorder + Postorder) uniquely reconstructs any binary tree with distinct keys.</span>
+        </li>
+        <li>
+          <span class="keypoint-bullet">4</span>
+          <span><strong>Match Traversal to the Task:</strong> Sorted BST output → Inorder; cloning → Preorder; freeing memory → Postorder; shortest level distance → Level-Order.</span>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong>DS Visualizer 3D</strong> — Module 06: Tree Traversals</span>
+      <span><a href="./index.html">← Back to All Topics</a></span>
+    </div>
+  </footer>
+
+  <script type="module" src="./js/traversals.js"></script>
+</body>
+</html>

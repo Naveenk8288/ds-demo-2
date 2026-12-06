@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AVL Tree 3D — DS Visualizer 3D</title>
+
+  <link rel="preload" as="image" href="./assets/night-lake-bg.jpg" />
+  <link rel="preload" as="image" href="./assets/boat.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/style.css" />
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">◈</span>
+        <span>DS Visualizer <span class="brand-accent">3D</span></span>
+      </a>
+      <nav aria-label="Primary Navigation">
+        <ul id="nav-links" class="nav-links">
+          <li><a href="./index.html">Home</a></li>
+          <li><a href="./circular-list.html">Circular List</a></li>
+          <li><a href="./sparse-matrix.html">Sparse Matrix</a></li>
+          <li><a href="./binary-tree.html">Binary Tree</a></li>
+          <li><a href="./bst.html">BST</a></li>
+          <li><a href="./avl.html" class="active" aria-current="page">AVL</a></li>
+          <li><a href="./traversals.html">Traversals</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch theme">☀️</button>
+        <button id="nav-toggle" class="icon-btn nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav-links">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="page-header">
+    <div class="page-header-overlay" aria-hidden="true"></div>
+    <div class="container page-header-content">
+      <div>
+        <div class="page-kicker">Module 05 · Self-Balancing BST</div>
+        <h1 class="page-title">AVL Tree</h1>
+        <p class="page-subtitle">
+          Automatically rebalances via LL, RR, LR, and RL rotations whenever any node's Balance Factor leaves {−1, 0, +1} — guaranteeing O(log n) worst-case time.
+        </p>
+      </div>
+      <a href="./traversals.html" class="btn btn-ghost">Next: Tree Traversals →</a>
+    </div>
+  </section>
+
+  <main class="container topic-main">
+    <!-- 1. Introduction Tabbed Card -->
+    <section class="glass-card tabs-card reveal" data-tabs aria-label="AVL Tree Introduction">
+      <div class="tabs-header">
+        <div class="tablist" role="tablist">
+          <button class="tab-btn" role="tab" id="tab-overview" aria-selected="true" aria-controls="panel-overview">Overview</button>
+          <button class="tab-btn" role="tab" id="tab-types" aria-selected="false" aria-controls="panel-types" tabindex="-1">The 4 Rotations</button>
+          <button class="tab-btn" role="tab" id="tab-example" aria-selected="false" aria-controls="panel-example" tabindex="-1">Real-Life Examples</button>
+          <button class="tab-btn" role="tab" id="tab-code" aria-selected="false" aria-controls="panel-code" tabindex="-1">Rotation Formula</button>
+        </div>
+        <span class="tag">BF ∈ {−1, 0, +1} · Strict O(log n)</span>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
+        <div class="intro-grid">
+          <div class="intro-box">
+            <h3>What Makes a BST an AVL Tree?</h3>
+            <p>
+              Named after inventors <strong>Adelson-Velsky &amp; Landis (1962)</strong>, an <strong>AVL Tree</strong> is a self-balancing Binary Search Tree where every node obeys the Balance Factor rule:
+            </p>
+            <p><code>Balance Factor (BF) = height(left) − height(right) ∈ { −1, 0, +1 }</code></p>
+          </div>
+          <div class="intro-box">
+            <h3>Balance Factor Color Code in 3D</h3>
+            <ul>
+              <li><strong style="color: #34d399;">Green (BF = 0):</strong> Left and right subtrees have identical height.</li>
+              <li><strong style="color: #fbbf24;">Yellow (BF = ±1):</strong> Valid borderline balance (differs by 1 level).</li>
+              <li><strong style="color: #f87171;">Red (|BF| ≥ 2):</strong> Unbalanced! Triggers an immediate local rotation to restore balance while preserving BST order.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-types" aria-labelledby="tab-types" hidden>
+        <div class="types-grid">
+          <div class="type-pill-card">
+            <h4>LL Case → Single Right Rotation</h4>
+            <p>Triggers when <code>BF(z) = +2</code> and <code>BF(z.left) ≥ 0</code> (insertion into Left child's Left subtree). Rotate <code>z</code> clockwise (Right).</p>
+          </div>
+          <div class="type-pill-card">
+            <h4>RR Case → Single Left Rotation</h4>
+            <p>Triggers when <code>BF(z) = −2</code> and <code>BF(z.right) ≤ 0</code> (insertion into Right child's Right subtree). Rotate <code>z</code> counter-clockwise (Left).</p>
+          </div>
+          <div class="type-pill-card">
+            <h4>LR Case → Left then Right Rotation</h4>
+            <p>Triggers when <code>BF(z) = +2</code> and <code>BF(z.left) &lt; 0</code> (zig-zag Left-Right). Left-rotate <code>z.left</code>, then Right-rotate <code>z</code>.</p>
+          </div>
+          <div class="type-pill-card">
+            <h4>RL Case → Right then Left Rotation</h4>
+            <p>Triggers when <code>BF(z) = −2</code> and <code>BF(z.right) &gt; 0</code> (zig-zag Right-Left). Right-rotate <code>z.right</code>, then Left-rotate <code>z</code>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-example" aria-labelledby="tab-example" hidden>
+        <div class="types-grid">
+          <div class="type-pill-card">
+            <h4>🗄️ Read-Heavy Database Indexes</h4>
+            <p>AVL trees maintain stricter height bounds than Red-Black trees (<code>h ≤ 1.44 log₂ n</code>), making lookup-intensive queries super fast and predictable.</p>
+          </div>
+          <div class="type-pill-card">
+            <h4>⚡ In-Memory Ordered Tables</h4>
+            <p>Financial order books and real-time telemetry indexes require hard worst-case latency guarantees even under sorted/adversarial input streams.</p>
+          </div>
+          <div class="type-pill-card">
+            <h4>🧭 Spatial &amp; Geometric Dictionaries</h4>
+            <p>Sweep-line algorithms in computational geometry rely on guaranteed <code>O(log n)</code> predecessor/successor updates.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-code" aria-labelledby="tab-code" hidden>
+        <div class="code-block-wrap">
+          <div class="code-block-header">
+            <span>Right Rotation (O(1) pointer rewiring)</span>
+            <button class="btn btn-sm" type="button" data-copy-target="intro-avl-code">Copy</button>
+          </div>
+          <pre class="code-pre"><code id="intro-avl-code">def rotate_right(z):
+    y = z.left
+    T3 = y.right
+    y.right = z       # y rises to become new subtree root
+    z.left = T3       # T3 shifts cleanly without breaking BST order
+    update_height(z)
+    update_height(y)
+    return y</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 & 3. 3D Workspace + Live Balance Factors & Pseudocode Sidebar -->
+    <section class="workspace-grid workspace-traversals" aria-label="Interactive 3D AVL Tree Workspace">
+      <div class="stage-column">
+        <!-- Standard Single AVL Stage -->
+        <div id="avl-stage" class="canvas-stage">
+          <div class="canvas-hud" aria-live="polite">
+            <span class="hud-pill">Nodes: <strong id="hud-nodes">0</strong> / 31</span>
+            <span class="hud-pill">Height: <strong id="hud-height">0</strong></span>
+            <span class="hud-pill">Rotations: <strong id="hud-rotations">0</strong></span>
+            <span class="hud-pill">LL/RR/LR/RL: <strong id="hud-breakdown">0/0/0/0</strong></span>
+          </div>
+
+          <div class="canvas-toolbar">
+            <button id="btn-reset-view" class="btn btn-sm btn-ghost" type="button">⟲ Reset View</button>
+            <button id="btn-auto-rotate" class="btn btn-sm btn-ghost" type="button" aria-pressed="false">⟳ Auto-Rotate</button>
+            <button class="btn btn-sm btn-ghost" type="button" data-expand-stage="avl-stage" aria-pressed="false">⛶ Focus</button>
+          </div>
+
+          <div id="avl-canvas" class="three-mount" aria-label="3D AVL Tree Canvas"></div>
+
+          <div class="canvas-hint">Badges show Balance Factor (Green = 0 · Yellow = ±1 · Red = Unbalanced)</div>
+        </div>
+
+        <!-- Side-by-Side BST vs AVL Comparison Stage -->
+        <div id="compare-stage" class="split-stage-container" aria-label="BST vs AVL Side-by-Side Comparison">
+          <div class="split-pane">
+            <div class="split-pane-header">
+              <span class="split-badge split-badge-bst">Plain BST (Unbalanced)</span>
+              <span class="hud-pill">H: <strong id="cmp-bst-h">0</strong> · Nodes: <strong id="cmp-bst-n">0</strong></span>
+            </div>
+            <div id="cmp-bst-canvas" class="three-mount" aria-label="Plain BST Comparison Viewport"></div>
+          </div>
+
+          <div class="split-pane">
+            <div class="split-pane-header">
+              <span class="split-badge split-badge-avl">AVL Tree (Self-Balanced)</span>
+              <span class="hud-pill">H: <strong id="cmp-avl-h">0</strong> · Rot: <strong id="cmp-avl-rot">0</strong></span>
+            </div>
+            <div id="cmp-avl-canvas" class="three-mount" aria-label="AVL Tree Comparison Viewport"></div>
+          </div>
+        </div>
+
+        <div id="status-bar" class="status-bar" role="status" aria-live="polite" data-type="info">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-text">Ready! Try the classic "Insert 10, 20, 30, 40, 50, 25" preset or switch to BST vs AVL mode!</span>
+        </div>
+      </div>
+
+      <!-- Right Sidebar: Node Balance Factors (Inorder) & Synchronized Pseudocode -->
+      <aside class="trav-live-sidebar" aria-label="Node Balance Factors and Pseudocode">
+        <div class="glass-card panel-card">
+          <div class="panel-heading">
+            <span>Node Balance Factors (Inorder)</span>
+            <span class="tag">h(Left) − h(Right)</span>
+          </div>
+          <div id="bf-chips" class="chip-list">
+            <span style="color: var(--text-muted); font-size: 0.88rem;">Insert nodes to inspect every balance factor.</span>
+          </div>
+          <div class="mem-stats-grid" style="margin-top: 0.25rem;">
+            <div class="stat-tile">
+              <div class="stat-tile-label">Rotations</div>
+              <div id="stat-rot-total" class="stat-tile-value">0</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-tile-label">Height</div>
+              <div id="stat-avl-height" class="stat-tile-value">0</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-tile-label">Status</div>
+              <div id="stat-avl-status" class="stat-tile-value" style="font-size: 0.95rem; color: var(--accent-green);">Balanced</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card panel-card">
+          <div class="panel-heading">
+            <span id="pseudo-title">Pseudocode — AVL Insert &amp; Rebalance</span>
+            <span class="tag">Live Line Highlight</span>
+          </div>
+          <div id="pseudo-box" class="pseudocode-box"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 4. Controls Panel + Operation Log & Complexity -->
+    <section class="analysis-grid" aria-label="AVL Controls and Analysis">
+      <!-- Swapped Full-Width Controls Panel -->
+      <div class="glass-card trav-controls-wide" aria-label="AVL Tree Controls">
+        <div class="panel-heading">
+          <span>Controls</span>
+          <button id="btn-run-demo" class="btn btn-sm btn-purple" type="button">▶ Run Demo</button>
+        </div>
+
+        <div class="trav-controls-grid">
+          <!-- Column 1: Single vs Side-by-Side Mode Switch -->
+          <div class="control-group">
+            <span class="control-label">Visualization Mode</span>
+            <div class="segmented" role="group" aria-label="AVL view mode">
+              <button id="mode-single" type="button" class="active" aria-pressed="true">Single AVL Tree</button>
+              <button id="mode-compare" type="button" aria-pressed="false">⚖ BST vs AVL</button>
+            </div>
+            <div class="legend-row" style="margin-top: 0.45rem;">
+              <span class="legend-item"><span class="legend-swatch" style="background: #10b981;"></span>BF = 0</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: #f59e0b;"></span>BF = ±1</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: #ef4444;"></span>|BF| ≥ 2</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: #a855f7;"></span>Rotating</span>
+            </div>
+          </div>
+
+          <!-- Column 2: Single AVL Operations OR BST vs AVL Comparison Operations -->
+          <div>
+            <!-- Single AVL Controls -->
+            <div id="single-controls" class="control-group">
+              <label class="control-label" for="avl-value">Key Value &amp; Operations</label>
+              <div class="input-row">
+                <input id="avl-value" class="text-input" type="number" placeholder="e.g. 25" aria-label="AVL key value" />
+                <button id="btn-insert" class="btn btn-primary btn-sm" type="button">+ Insert</button>
+                <button id="btn-search" class="btn btn-cyan btn-sm" type="button">🔍 Search</button>
+                <button id="btn-delete" class="btn btn-danger btn-sm" type="button">− Delete</button>
+              </div>
+              <button id="btn-preset-seq" class="btn btn-orange btn-full" type="button">
+                ⚡ Insert 10, 20, 30, 40, 50, 25
+              </button>
+              <div class="btn-grid">
+                <button id="btn-random" class="btn btn-sm" type="button">🎲 Build Random</button>
+                <button id="btn-clear" class="btn btn-sm" type="button">Clear Tree</button>
+              </div>
+            </div>
+
+            <!-- BST vs AVL Comparison Controls -->
+            <div id="compare-controls" class="control-group" hidden>
+              <span class="control-label">Side-by-Side Sorted Sequence</span>
+              <p style="margin: 0; font-size: 0.88rem; color: var(--text-muted);">
+                Inserts <code>10, 20, 30, 40, 50, 60, 70</code> into both a Plain BST and an AVL Tree simultaneously.
+              </p>
+              <div class="btn-grid">
+                <button id="btn-run-compare" class="btn btn-orange" type="button">▶ Race Sorted [10..70]</button>
+                <button id="btn-clear-compare" class="btn" type="button">Reset Comparison</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Column 3: Animation Speed -->
+          <div class="control-group">
+            <div class="speed-row">
+              <label class="control-label" for="avl-speed">Animation Speed</label>
+              <span id="avl-speed-val" class="mono-badge">1.0×</span>
+            </div>
+            <input id="avl-speed" class="range-slider" type="range" min="0.25" max="2.5" step="0.25" value="1" />
+            <p style="margin: 0.25rem 0 0; font-size: 0.84rem; color: var(--text-muted);">
+              Tip: Press <strong>Enter</strong> in the value box to insert, or switch to <strong>BST vs AVL</strong> to race sorted keys side-by-side.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card panel-card">
+        <div class="panel-heading">
+          <span>Operation Log</span>
+          <button id="btn-clear-log" class="btn btn-sm" type="button">Clear</button>
+        </div>
+        <ul id="op-log" class="op-log">
+          <li class="op-log-item log-empty">Operations will appear here.</li>
+        </ul>
+      </div>
+
+      <div class="glass-card panel-card">
+        <h2 class="panel-heading">Time &amp; Space Complexity</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Operation</th>
+                <th>Average</th>
+                <th>Worst Case</th>
+                <th>Space</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Search</td>
+                <td><span class="mono-badge good">O(log n)</span></td>
+                <td><span class="mono-badge good">O(log n)</span></td>
+                <td><span class="mono-badge">O(1)</span></td>
+              </tr>
+              <tr>
+                <td>Insert (+ rebalance)</td>
+                <td><span class="mono-badge good">O(log n)</span></td>
+                <td><span class="mono-badge good">O(log n)</span></td>
+                <td><span class="mono-badge">O(log n)</span></td>
+              </tr>
+              <tr>
+                <td>Delete (+ rebalance)</td>
+                <td><span class="mono-badge good">O(log n)</span></td>
+                <td><span class="mono-badge good">O(log n)</span></td>
+                <td><span class="mono-badge">O(log n)</span></td>
+              </tr>
+              <tr>
+                <td>Single / Double Rotation</td>
+                <td><span class="mono-badge good">O(1)</span></td>
+                <td><span class="mono-badge good">O(1)</span></td>
+                <td><span class="mono-badge">O(1)</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Reference Code (Python / C) -->
+    <section class="glass-card tabs-card reveal" data-tabs aria-label="Implementation Code">
+      <div class="tabs-header">
+        <div class="tablist" role="tablist">
+          <button class="tab-btn" role="tab" id="code-py-tab" aria-selected="true" aria-controls="code-py-panel">Python</button>
+          <button class="tab-btn" role="tab" id="code-c-tab" aria-selected="false" aria-controls="code-c-panel" tabindex="-1">C</button>
+        </div>
+        <span class="tag">Reference Implementation</span>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="code-py-panel" aria-labelledby="code-py-tab">
+        <div class="code-block-wrap">
+          <div class="code-block-header">
+            <span>avl_tree.py</span>
+            <button class="btn btn-sm" type="button" data-copy-target="avl-py-src">Copy</button>
+          </div>
+          <pre class="code-pre"><code id="avl-py-src">class AVLNode:
+    def __init__(self, val):
+        self.val = val
+        self.left = self.right = None
+        self.height = 1
+
+def height(n): return n.height if n else 0
+def bf(n): return height(n.left) - height(n.right) if n else 0
+
+def rotate_right(z):
+    y = z.left; T3 = y.right
+    y.right = z; z.left = T3
+    z.height = 1 + max(height(z.left), height(z.right))
+    y.height = 1 + max(height(y.left), height(y.right))
+    return y
+
+def rotate_left(z):
+    y = z.right; T2 = y.left
+    y.left = z; z.right = T2
+    z.height = 1 + max(height(z.left), height(z.right))
+    y.height = 1 + max(height(y.left), height(y.right))
+    return y
+
+def insert(node, key):
+    if not node: return AVLNode(key)
+    if key &lt; node.val: node.left = insert(node.left, key)
+    elif key &gt; node.val: node.right = insert(node.right, key)
+    else: return node
+
+    node.height = 1 + max(height(node.left), height(node.right))
+    balance = bf(node)
+
+    if balance &gt; 1 and key &lt; node.left.val:       return rotate_right(node) # LL
+    if balance &lt; -1 and key &gt; node.right.val:     return rotate_left(node)  # RR
+    if balance &gt; 1 and key &gt; node.left.val:                                  # LR
+        node.left = rotate_left(node.left)
+        return rotate_right(node)
+    if balance &lt; -1 and key &lt; node.right.val:                                # RL
+        node.right = rotate_right(node.right)
+        return rotate_left(node)
+    return node</code></pre>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="code-c-panel" aria-labelledby="code-c-tab" hidden>
+        <div class="code-block-wrap">
+          <div class="code-block-header">
+            <span>avl_tree.c</span>
+            <button class="btn btn-sm" type="button" data-copy-target="avl-c-src">Copy</button>
+          </div>
+          <pre class="code-pre"><code id="avl-c-src">typedef struct AVLNode {
+    int val, height;
+    struct AVLNode *left, *right;
+} AVLNode;
+
+int h(AVLNode *n) { return n ? n-&gt;height : 0; }
+int max(int a, int b) { return a &gt; b ? a : b; }
+int getBF(AVLNode *n) { return n ? h(n-&gt;left) - h(n-&gt;right) : 0; }
+
+AVLNode *rotateRight(AVLNode *z) {
+    AVLNode *y = z-&gt;left, *T3 = y-&gt;right;
+    y-&gt;right = z;
+    z-&gt;left = T3;
+    z-&gt;height = 1 + max(h(z-&gt;left), h(z-&gt;right));
+    y-&gt;height = 1 + max(h(y-&gt;left), h(y-&gt;right));
+    return y;
+}
+
+AVLNode *rotateLeft(AVLNode *z) {
+    AVLNode *y = z-&gt;right, *T2 = y-&gt;left;
+    y-&gt;left = z;
+    z-&gt;right = T2;
+    z-&gt;height = 1 + max(h(z-&gt;left), h(z-&gt;right));
+    y-&gt;height = 1 + max(h(y-&gt;left), h(y-&gt;right));
+    return y;
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Key Points to Remember -->
+    <section class="keypoints-card reveal" aria-labelledby="keypoints-heading">
+      <h2 id="keypoints-heading">💡 Key Points to Remember</h2>
+      <ul class="keypoints-grid">
+        <li>
+          <span class="keypoint-bullet">1</span>
+          <span><strong>Rotations Preserve BST Order:</strong> Inorder traversal is 100% unchanged before and after every LL, RR, LR, or RL rotation.</span>
+        </li>
+        <li>
+          <span class="keypoint-bullet">2</span>
+          <span><strong>O(1) Local Fix:</strong> Each rotation only rewires 2–3 pointers and recalculates two node heights — yet guarantees global <code>O(log n)</code> height!</span>
+        </li>
+        <li>
+          <span class="keypoint-bullet">3</span>
+          <span><strong>Insert vs. Delete Rebalancing:</strong> Insertion needs at most <strong>one</strong> single or double rotation; deletion may require rebalancing multiple ancestors up to the root.</span>
+        </li>
+        <li>
+          <span class="keypoint-bullet">4</span>
+          <span><strong>Sorted Input Proof:</strong> In "BST vs AVL" mode, inserting <code>10..70</code> yields Height 7 in a BST vs. Height 3 in an AVL Tree!</span>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong>DS Visualizer 3D</strong> — Module 05: AVL Tree</span>
+      <span><a href="./index.html">← Back to All Topics</a></span>
+    </div>
+  </footer>
+
+  <script type="module" src="./js/avl.js"></script>
+</body>
+</html>
