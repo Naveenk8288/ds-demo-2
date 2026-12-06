@@ -157,7 +157,71 @@ triplets = [
       </div>
     </section>
 
-    <!-- 2 & 3. 3D Workspace + Live Triplet/CSR Table & Memory Comparison Sidebar -->
+    <!-- 2. Full-Width Controls Panel (Above 3D Visualizer) -->
+    <section class="glass-card trav-controls-wide" aria-label="Sparse Matrix Controls">
+      <div class="panel-heading">
+        <span>Controls</span>
+        <button id="btn-run-demo" class="btn btn-sm btn-purple" type="button">▶ Run Demo</button>
+      </div>
+
+      <div class="trav-controls-grid">
+        <!-- Column 1: Set Cell & Legend -->
+        <div class="control-group">
+          <label class="control-label" for="sm-row">Set Cell Value (0 clears bar)</label>
+          <div class="input-row">
+            <input id="sm-row" class="text-input" type="number" min="0" value="0" placeholder="Row" aria-label="Row index" />
+            <input id="sm-col" class="text-input" type="number" min="0" value="0" placeholder="Col" aria-label="Column index" />
+            <input id="sm-val" class="text-input" type="number" min="-99" max="99" value="25" placeholder="Val" aria-label="Cell value" />
+          </div>
+          <button id="btn-set-cell" class="btn btn-primary btn-full" type="button">Set Cell [Row, Col]</button>
+          <div class="legend-row" style="margin-top: 0.35rem;">
+            <span class="legend-item"><span class="legend-swatch" style="background: #334155;"></span>Zero (Flat)</span>
+            <span class="legend-item"><span class="legend-swatch" style="background: #06b6d4;"></span>Positive</span>
+            <span class="legend-item"><span class="legend-swatch" style="background: #f97316;"></span>Neg / B</span>
+            <span class="legend-item"><span class="legend-swatch" style="background: #a855f7;"></span>Summed</span>
+          </div>
+        </div>
+
+        <!-- Column 2: Random Generator -->
+        <div class="control-group">
+          <label class="control-label" for="sm-size">Generate Random Sparse Matrix</label>
+          <div class="input-row">
+            <select id="sm-size" class="select-input" aria-label="Matrix dimensions">
+              <option value="4">4 × 4 (16 cells)</option>
+              <option value="5" selected>5 × 5 (25 cells)</option>
+              <option value="6">6 × 6 (36 cells)</option>
+              <option value="8">8 × 8 (64 cells)</option>
+            </select>
+            <button id="btn-random" class="btn btn-cyan" type="button">🎲 Generate</button>
+          </div>
+          <div class="speed-row" style="margin-top: 0.25rem;">
+            <label class="control-label" for="sm-density">Non-Zero Density</label>
+            <span id="sm-density-val" class="mono-badge">20%</span>
+          </div>
+          <input id="sm-density" class="range-slider" type="range" min="10" max="50" step="5" value="20" />
+        </div>
+
+        <!-- Column 3: Sparse Operations & Speed -->
+        <div class="control-group">
+          <span class="control-label">Matrix Operations &amp; Speed</span>
+          <div class="btn-grid">
+            <button id="btn-to-triplet" class="btn btn-cyan btn-sm" type="button">📋 To Triplet</button>
+            <button id="btn-transpose" class="btn btn-orange btn-sm" type="button">⇄ Transpose</button>
+          </div>
+          <div class="btn-grid">
+            <button id="btn-add" class="btn btn-purple btn-sm" type="button">⊕ Add Matrix B</button>
+            <button id="btn-clear" class="btn btn-danger btn-sm" type="button">Clear (Zeros)</button>
+          </div>
+          <div class="speed-row" style="margin-top: 0.25rem;">
+            <label class="control-label" for="sm-speed">Animation Speed</label>
+            <span id="sm-speed-val" class="mono-badge">1.0×</span>
+          </div>
+          <input id="sm-speed" class="range-slider" type="range" min="0.25" max="2.5" step="0.25" value="1" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 3D Workspace + Live Triplet/CSR Table & Memory Comparison Sidebar -->
     <section class="workspace-grid workspace-traversals" aria-label="Interactive 3D Sparse Matrix Workspace">
       <div class="stage-column">
         <div id="sm-stage" class="canvas-stage">
@@ -279,71 +343,8 @@ triplets = [
       </aside>
     </section>
 
-    <!-- 4. Swapped Full-Width Controls + Pseudocode, Log & Complexity -->
-    <section class="analysis-grid" aria-label="Sparse Matrix Controls and Analysis">
-      <div class="glass-card trav-controls-wide" aria-label="Sparse Matrix Controls">
-        <div class="panel-heading">
-          <span>Controls</span>
-          <button id="btn-run-demo" class="btn btn-sm btn-purple" type="button">▶ Run Demo</button>
-        </div>
-
-        <div class="trav-controls-grid">
-          <!-- Column 1: Set Cell & Legend -->
-          <div class="control-group">
-            <label class="control-label" for="sm-row">Set Cell Value (0 clears bar)</label>
-            <div class="input-row">
-              <input id="sm-row" class="text-input" type="number" min="0" value="0" placeholder="Row" aria-label="Row index" />
-              <input id="sm-col" class="text-input" type="number" min="0" value="0" placeholder="Col" aria-label="Column index" />
-              <input id="sm-val" class="text-input" type="number" min="-99" max="99" value="25" placeholder="Val" aria-label="Cell value" />
-            </div>
-            <button id="btn-set-cell" class="btn btn-primary btn-full" type="button">Set Cell [Row, Col]</button>
-            <div class="legend-row" style="margin-top: 0.35rem;">
-              <span class="legend-item"><span class="legend-swatch" style="background: #334155;"></span>Zero (Flat)</span>
-              <span class="legend-item"><span class="legend-swatch" style="background: #06b6d4;"></span>Positive</span>
-              <span class="legend-item"><span class="legend-swatch" style="background: #f97316;"></span>Neg / B</span>
-              <span class="legend-item"><span class="legend-swatch" style="background: #a855f7;"></span>Summed</span>
-            </div>
-          </div>
-
-          <!-- Column 2: Random Generator -->
-          <div class="control-group">
-            <label class="control-label" for="sm-size">Generate Random Sparse Matrix</label>
-            <div class="input-row">
-              <select id="sm-size" class="select-input" aria-label="Matrix dimensions">
-                <option value="4">4 × 4 (16 cells)</option>
-                <option value="5" selected>5 × 5 (25 cells)</option>
-                <option value="6">6 × 6 (36 cells)</option>
-                <option value="8">8 × 8 (64 cells)</option>
-              </select>
-              <button id="btn-random" class="btn btn-cyan" type="button">🎲 Generate</button>
-            </div>
-            <div class="speed-row" style="margin-top: 0.25rem;">
-              <label class="control-label" for="sm-density">Non-Zero Density</label>
-              <span id="sm-density-val" class="mono-badge">20%</span>
-            </div>
-            <input id="sm-density" class="range-slider" type="range" min="10" max="50" step="5" value="20" />
-          </div>
-
-          <!-- Column 3: Sparse Operations & Speed -->
-          <div class="control-group">
-            <span class="control-label">Matrix Operations &amp; Speed</span>
-            <div class="btn-grid">
-              <button id="btn-to-triplet" class="btn btn-cyan btn-sm" type="button">📋 To Triplet</button>
-              <button id="btn-transpose" class="btn btn-orange btn-sm" type="button">⇄ Transpose</button>
-            </div>
-            <div class="btn-grid">
-              <button id="btn-add" class="btn btn-purple btn-sm" type="button">⊕ Add Matrix B</button>
-              <button id="btn-clear" class="btn btn-danger btn-sm" type="button">Clear (Zeros)</button>
-            </div>
-            <div class="speed-row" style="margin-top: 0.25rem;">
-              <label class="control-label" for="sm-speed">Animation Speed</label>
-              <span id="sm-speed-val" class="mono-badge">1.0×</span>
-            </div>
-            <input id="sm-speed" class="range-slider" type="range" min="0.25" max="2.5" step="0.25" value="1" />
-          </div>
-        </div>
-      </div>
-
+    <!-- 4. Pseudocode, Operation Log & Complexity -->
+    <section class="analysis-grid" aria-label="Sparse Matrix Analysis">
       <!-- Pseudocode -->
       <div class="glass-card panel-card">
         <div class="panel-heading">
